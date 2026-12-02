@@ -119,6 +119,28 @@ public static class FloatingPointAssertions {
     }
 
     /// <summary>
+    ///     Asserts that the subject is not <see langword="NaN" />, building the failure message lazily.
+    /// </summary>
+    /// <remarks>
+    ///     <paramref name="messageFactory" /> is required, receives the call-site context, and is invoked only in the failure branch.
+    /// </remarks>
+    [DebuggerStepThrough]
+    [StackTraceHidden]
+    [MethodImpl(MethodImplOptions.AggressiveInlining)]
+    public static Assertion<T, TPolicy> NotNaN<T, TPolicy>(
+        this Assertion<T, TPolicy> assertion,
+        Func<AssertionContext, string> messageFactory
+    )
+        where T : IFloatingPointIeee754<T>
+        where TPolicy : struct, IAssertionPolicy {
+        if (T.IsNaN(assertion.Value)) {
+            assertion.Fail(messageFactory(assertion.Context));
+        }
+
+        return assertion;
+    }
+
+    /// <summary>
     ///     Asserts that the subject is finite (neither <see langword="NaN" /> nor infinite).
     /// </summary>
     /// <typeparam name="T">The floating-point type.</typeparam>
@@ -139,6 +161,28 @@ public static class FloatingPointAssertions {
         where TPolicy : struct, IAssertionPolicy {
         if (!T.IsFinite(assertion.Value)) {
             assertion.Fail(message ?? "Value must be finite.");
+        }
+
+        return assertion;
+    }
+
+    /// <summary>
+    ///     Asserts that the subject is finite (neither <see langword="NaN" /> nor infinite), building the failure message lazily.
+    /// </summary>
+    /// <remarks>
+    ///     <paramref name="messageFactory" /> is required, receives the call-site context, and is invoked only in the failure branch.
+    /// </remarks>
+    [DebuggerStepThrough]
+    [StackTraceHidden]
+    [MethodImpl(MethodImplOptions.AggressiveInlining)]
+    public static Assertion<T, TPolicy> Finite<T, TPolicy>(
+        this Assertion<T, TPolicy> assertion,
+        Func<AssertionContext, string> messageFactory
+    )
+        where T : IFloatingPointIeee754<T>
+        where TPolicy : struct, IAssertionPolicy {
+        if (!T.IsFinite(assertion.Value)) {
+            assertion.Fail(messageFactory(assertion.Context));
         }
 
         return assertion;
@@ -171,6 +215,28 @@ public static class FloatingPointAssertions {
     }
 
     /// <summary>
+    ///     Asserts that the subject is infinite (positive or negative infinity), building the failure message lazily.
+    /// </summary>
+    /// <remarks>
+    ///     <paramref name="messageFactory" /> is required, receives the call-site context, and is invoked only in the failure branch.
+    /// </remarks>
+    [DebuggerStepThrough]
+    [StackTraceHidden]
+    [MethodImpl(MethodImplOptions.AggressiveInlining)]
+    public static Assertion<T, TPolicy> Infinite<T, TPolicy>(
+        this Assertion<T, TPolicy> assertion,
+        Func<AssertionContext, string> messageFactory
+    )
+        where T : IFloatingPointIeee754<T>
+        where TPolicy : struct, IAssertionPolicy {
+        if (!T.IsInfinity(assertion.Value)) {
+            assertion.Fail(messageFactory(assertion.Context));
+        }
+
+        return assertion;
+    }
+
+    /// <summary>
     ///     Asserts that the subject is positive infinity.
     /// </summary>
     /// <typeparam name="T">The floating-point type.</typeparam>
@@ -197,6 +263,28 @@ public static class FloatingPointAssertions {
     }
 
     /// <summary>
+    ///     Asserts that the subject is positive infinity, building the failure message lazily.
+    /// </summary>
+    /// <remarks>
+    ///     <paramref name="messageFactory" /> is required, receives the call-site context, and is invoked only in the failure branch.
+    /// </remarks>
+    [DebuggerStepThrough]
+    [StackTraceHidden]
+    [MethodImpl(MethodImplOptions.AggressiveInlining)]
+    public static Assertion<T, TPolicy> PositiveInfinity<T, TPolicy>(
+        this Assertion<T, TPolicy> assertion,
+        Func<AssertionContext, string> messageFactory
+    )
+        where T : IFloatingPointIeee754<T>
+        where TPolicy : struct, IAssertionPolicy {
+        if (!T.IsPositiveInfinity(assertion.Value)) {
+            assertion.Fail(messageFactory(assertion.Context));
+        }
+
+        return assertion;
+    }
+
+    /// <summary>
     ///     Asserts that the subject is negative infinity.
     /// </summary>
     /// <typeparam name="T">The floating-point type.</typeparam>
@@ -217,6 +305,28 @@ public static class FloatingPointAssertions {
         where TPolicy : struct, IAssertionPolicy {
         if (!T.IsNegativeInfinity(assertion.Value)) {
             assertion.Fail(message ?? "Value must be negative infinity.");
+        }
+
+        return assertion;
+    }
+
+    /// <summary>
+    ///     Asserts that the subject is negative infinity, building the failure message lazily.
+    /// </summary>
+    /// <remarks>
+    ///     <paramref name="messageFactory" /> is required, receives the call-site context, and is invoked only in the failure branch.
+    /// </remarks>
+    [DebuggerStepThrough]
+    [StackTraceHidden]
+    [MethodImpl(MethodImplOptions.AggressiveInlining)]
+    public static Assertion<T, TPolicy> NegativeInfinity<T, TPolicy>(
+        this Assertion<T, TPolicy> assertion,
+        Func<AssertionContext, string> messageFactory
+    )
+        where T : IFloatingPointIeee754<T>
+        where TPolicy : struct, IAssertionPolicy {
+        if (!T.IsNegativeInfinity(assertion.Value)) {
+            assertion.Fail(messageFactory(assertion.Context));
         }
 
         return assertion;

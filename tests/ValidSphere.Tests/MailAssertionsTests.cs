@@ -66,4 +66,44 @@ public sealed class MailAssertionsTests {
         var ex = Assert.Throws<AssertException>(() => { "nope".Is().MailAddress("custom"); });
         Assert.Contains("custom", ex.Message);
     }
+
+    [Fact]
+    public void AsMailAddress_message_factory_is_lazy() {
+        var calls = 0;
+        "a@b.com".Is().AsMailAddress(_ => { calls++; return "factory message"; });
+        Assert.Equal(0, calls);
+
+        var ex = Assert.Throws<AssertException>(() => { "nope".Is().AsMailAddress(_ => "factory message"); });
+        Assert.Contains("factory message", ex.Message);
+    }
+
+    [Fact]
+    public void MailAddress_message_factory_is_lazy() {
+        var calls = 0;
+        "a@b.com".Is().MailAddress(_ => { calls++; return "factory message"; });
+        Assert.Equal(0, calls);
+
+        var ex = Assert.Throws<AssertException>(() => { "nope".Is().MailAddress(_ => "factory message"); });
+        Assert.Contains("factory message", ex.Message);
+    }
+
+    [Fact]
+    public void HaveHost_message_factory_is_lazy() {
+        var calls = 0;
+        "a@b.com".Is().MailAddress().HaveHost("b.com", _ => { calls++; return "factory message"; });
+        Assert.Equal(0, calls);
+
+        var ex = Assert.Throws<AssertException>(() => { "a@b.com".Is().MailAddress().HaveHost("x.com", _ => "factory message"); });
+        Assert.Contains("factory message", ex.Message);
+    }
+
+    [Fact]
+    public void HaveUser_message_factory_is_lazy() {
+        var calls = 0;
+        "a@b.com".Is().MailAddress().HaveUser("a", _ => { calls++; return "factory message"; });
+        Assert.Equal(0, calls);
+
+        var ex = Assert.Throws<AssertException>(() => { "a@b.com".Is().MailAddress().HaveUser("z", _ => "factory message"); });
+        Assert.Contains("factory message", ex.Message);
+    }
 }

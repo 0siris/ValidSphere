@@ -102,4 +102,64 @@ public sealed class DateTimeAssertionsTests {
         var ex = Assert.Throws<AssertException>(() => { Base.Is().Kind(DateTimeKind.Local, "custom"); });
         Assert.Contains("custom", ex.Message);
     }
+
+    [Fact]
+    public void Kind_message_factory_is_lazy() {
+        var calls = 0;
+        Base.Is().Kind(DateTimeKind.Utc, _ => { calls++; return "factory message"; });
+        Assert.Equal(0, calls);
+
+        var ex = Assert.Throws<AssertException>(() => { Base.Is().Kind(DateTimeKind.Local, _ => "factory message"); });
+        Assert.Contains("factory message", ex.Message);
+    }
+
+    [Fact]
+    public void Utc_message_factory_is_lazy() {
+        var calls = 0;
+        Base.Is().Utc(_ => { calls++; return "factory message"; });
+        Assert.Equal(0, calls);
+
+        var ex = Assert.Throws<AssertException>(() => { new DateTime(2026, 1, 1, 12, 0, 0, DateTimeKind.Local).Is().Utc(_ => "factory message"); });
+        Assert.Contains("factory message", ex.Message);
+    }
+
+    [Fact]
+    public void After_message_factory_is_lazy() {
+        var calls = 0;
+        Base.Is().After(Base.AddHours(-1), _ => { calls++; return "factory message"; });
+        Assert.Equal(0, calls);
+
+        var ex = Assert.Throws<AssertException>(() => { Base.Is().After(Base, _ => "factory message"); });
+        Assert.Contains("factory message", ex.Message);
+    }
+
+    [Fact]
+    public void NotBefore_message_factory_is_lazy() {
+        var calls = 0;
+        Base.Is().NotBefore(Base, _ => { calls++; return "factory message"; });
+        Assert.Equal(0, calls);
+
+        var ex = Assert.Throws<AssertException>(() => { Base.Is().NotBefore(Base.AddHours(1), _ => "factory message"); });
+        Assert.Contains("factory message", ex.Message);
+    }
+
+    [Fact]
+    public void Before_message_factory_is_lazy() {
+        var calls = 0;
+        Base.Is().Before(Base.AddHours(1), _ => { calls++; return "factory message"; });
+        Assert.Equal(0, calls);
+
+        var ex = Assert.Throws<AssertException>(() => { Base.Is().Before(Base, _ => "factory message"); });
+        Assert.Contains("factory message", ex.Message);
+    }
+
+    [Fact]
+    public void NotAfter_message_factory_is_lazy() {
+        var calls = 0;
+        Base.Is().NotAfter(Base, _ => { calls++; return "factory message"; });
+        Assert.Equal(0, calls);
+
+        var ex = Assert.Throws<AssertException>(() => { Base.Is().NotAfter(Base.AddHours(-1), _ => "factory message"); });
+        Assert.Contains("factory message", ex.Message);
+    }
 }

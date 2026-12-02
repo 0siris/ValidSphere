@@ -147,6 +147,23 @@ public static class CoreAssertions {
 
             return assertion;
         }
+        /// <summary>
+        ///     Asserts that the Boolean subject is <see langword="true" />, building the interpolated failure message lazily.
+        /// </summary>
+        /// <remarks>
+        ///     The interpolation holes of <paramref name="message" /> are evaluated only when the subject is <see langword="false" />.
+        /// </remarks>
+        [DebuggerStepThrough]
+        [StackTraceHidden]
+        [MethodImpl(MethodImplOptions.AggressiveInlining)]
+        public Assertion<bool, TPolicy> True(
+            [InterpolatedStringHandlerArgument("assertion")] ref FailureMessageHandler message
+        ) {
+            if (!assertion.Value)
+                assertion.Fail(message.ToString());
+
+            return assertion;
+        }
 
 
         /// <summary>
@@ -181,6 +198,23 @@ public static class CoreAssertions {
         ) {
             if (assertion.Value)
                 assertion.Fail(messageFactory(assertion.Context));
+
+            return assertion;
+        }
+        /// <summary>
+        ///     Asserts that the Boolean subject is <see langword="false" />, building the interpolated failure message lazily.
+        /// </summary>
+        /// <remarks>
+        ///     The interpolation holes of <paramref name="message" /> are evaluated only when the subject is <see langword="true" />.
+        /// </remarks>
+        [DebuggerStepThrough]
+        [StackTraceHidden]
+        [MethodImpl(MethodImplOptions.AggressiveInlining)]
+        public Assertion<bool, TPolicy> False(
+            [InterpolatedStringHandlerArgument("assertion")] ref UnexpectedTrueMessageHandler message
+        ) {
+            if (assertion.Value)
+                assertion.Fail(message.ToString());
 
             return assertion;
         }
@@ -239,6 +273,26 @@ public static class CoreAssertions {
         if (!condition) {
             assertion.Fail(messageFactory(assertion.Context));
         }
+
+        return assertion;
+    }
+    /// <summary>
+    ///     Asserts that an externally evaluated condition is satisfied, building the interpolated failure message lazily.
+    /// </summary>
+    /// <remarks>
+    ///     The interpolation holes of <paramref name="message" /> are evaluated only when <paramref name="condition" /> is <see langword="false" />.
+    /// </remarks>
+    [DebuggerStepThrough]
+    [StackTraceHidden]
+    [MethodImpl(MethodImplOptions.AggressiveInlining)]
+    public static Assertion<T, TPolicy> Satisfy<T, TPolicy>(
+        this Assertion<T, TPolicy> assertion,
+        [DoesNotReturnIf(false)] bool condition,
+        [InterpolatedStringHandlerArgument("condition")] ref FailureMessageHandler message
+    )
+        where TPolicy : struct, IAssertionPolicy {
+        if (!condition)
+            assertion.Fail(message.ToString());
 
         return assertion;
     }

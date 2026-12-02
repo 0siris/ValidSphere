@@ -31,6 +31,26 @@ public static class GuidAssertions {
     }
 
     /// <summary>
+    ///     Asserts that the GUID is not <see cref="System.Guid.Empty" />, building the failure message lazily.
+    /// </summary>
+    /// <remarks>
+    ///     <paramref name="messageFactory" /> is required, receives the call-site context, and is invoked only in the failure branch.
+    /// </remarks>
+    [DebuggerStepThrough]
+    [StackTraceHidden]
+    [MethodImpl(MethodImplOptions.AggressiveInlining)]
+    public static Assertion<Guid, TPolicy> NotEmpty<TPolicy>(
+        this Assertion<Guid, TPolicy> assertion,
+        Func<AssertionContext, string> messageFactory
+    )
+        where TPolicy : struct, IAssertionPolicy {
+        if (assertion.Value == System.Guid.Empty)
+            assertion.Fail(messageFactory(assertion.Context));
+
+        return assertion;
+    }
+
+    /// <summary>
     ///     Asserts that a nullable GUID has a value and is not <see cref="System.Guid.Empty" />.
     /// </summary>
     /// <typeparam name="TPolicy">The assertion failure policy.</typeparam>
@@ -56,6 +76,33 @@ public static class GuidAssertions {
 
         if (guid == System.Guid.Empty)
             assertion.Fail(message ?? "Guid must not be empty.");
+
+        return assertion.Refine(guid);
+    }
+
+    /// <summary>
+    ///     Asserts that a nullable GUID has a value and is not <see cref="System.Guid.Empty" />, building the failure message lazily.
+    /// </summary>
+    /// <remarks>
+    ///     <paramref name="messageFactory" /> is required, receives the call-site context, and is invoked only in the failure branch.
+    /// </remarks>
+    [DebuggerStepThrough]
+    [StackTraceHidden]
+    [MethodImpl(MethodImplOptions.AggressiveInlining)]
+    public static Assertion<Guid, TPolicy> NotNullOrEmpty<TPolicy>(
+        this Assertion<Guid?, TPolicy> assertion,
+        Func<AssertionContext, string> messageFactory
+    )
+        where TPolicy : struct, IAssertionPolicy {
+        var value = assertion.Value;
+
+        if (!value.HasValue)
+            assertion.FailNull(messageFactory(assertion.Context));
+
+        var guid = value.GetValueOrDefault();
+
+        if (guid == System.Guid.Empty)
+            assertion.Fail(messageFactory(assertion.Context));
 
         return assertion.Refine(guid);
     }
@@ -93,6 +140,32 @@ public static class GuidAssertions {
     }
 
     /// <summary>
+    ///     Parses the asserted string into a <see cref="Guid" />, failing on invalid input, building the failure message lazily.
+    /// </summary>
+    /// <remarks>
+    ///     <paramref name="messageFactory" /> is required, receives the call-site context, and is invoked only in the failure branch.
+    /// </remarks>
+    [DebuggerStepThrough]
+    [StackTraceHidden]
+    [MethodImpl(MethodImplOptions.AggressiveInlining)]
+    public static Guid AsGuid<TPolicy>(
+        this Assertion<string?, TPolicy> assertion,
+        Func<AssertionContext, string> messageFactory
+    )
+        where TPolicy : struct, IAssertionPolicy
+    {
+        var value = assertion.Value;
+
+        if (value is null)
+            assertion.FailNull("String must not be null.");
+
+        if (!System.Guid.TryParse(value, out var guid))
+            assertion.Fail(messageFactory(assertion.Context));
+
+        return guid;
+    }
+
+    /// <summary>
     ///     Parses the asserted string into a <see cref="System.Guid" /> and returns a chainable GUID assertion.
     /// </summary>
     /// <typeparam name="TPolicy">The assertion failure policy.</typeparam>
@@ -119,6 +192,31 @@ public static class GuidAssertions {
 
         if (!System.Guid.TryParse(value, out var guid))
             assertion.Fail(message ?? "String must be a valid GUID.");
+
+        return assertion.Refine(guid);
+    }
+
+    /// <summary>
+    ///     Parses the asserted string into a <see cref="System.Guid" /> and returns a chainable GUID assertion, building the failure message lazily.
+    /// </summary>
+    /// <remarks>
+    ///     <paramref name="messageFactory" /> is required, receives the call-site context, and is invoked only in the failure branch.
+    /// </remarks>
+    [DebuggerStepThrough]
+    [StackTraceHidden]
+    [MethodImpl(MethodImplOptions.AggressiveInlining)]
+    public static Assertion<Guid, TPolicy> Guid<TPolicy>(
+        this Assertion<string?, TPolicy> assertion,
+        Func<AssertionContext, string> messageFactory
+    )
+        where TPolicy : struct, IAssertionPolicy {
+        var value = assertion.Value;
+
+        if (value is null)
+            assertion.FailNull("String must not be null.");
+
+        if (!System.Guid.TryParse(value, out var guid))
+            assertion.Fail(messageFactory(assertion.Context));
 
         return assertion.Refine(guid);
     }

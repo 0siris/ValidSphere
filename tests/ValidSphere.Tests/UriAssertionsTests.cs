@@ -112,4 +112,74 @@ public sealed class UriAssertionsTests {
         var ex = Assert.Throws<AssertException>(() => { "nope".Is().Uri(message: "custom"); });
         Assert.Contains("custom", ex.Message);
     }
+
+    [Fact]
+    public void AsUri_message_factory_is_lazy() {
+        var calls = 0;
+        AbsoluteUrl.Is().AsUri(_ => { calls++; return "factory message"; });
+        Assert.Equal(0, calls);
+
+        var ex = Assert.Throws<AssertException>(() => { "nope".Is().AsUri(_ => "factory message"); });
+        Assert.Contains("factory message", ex.Message);
+    }
+
+    [Fact]
+    public void Uri_message_factory_is_lazy() {
+        var calls = 0;
+        AbsoluteUrl.Is().Uri(_ => { calls++; return "factory message"; });
+        Assert.Equal(0, calls);
+
+        var ex = Assert.Throws<AssertException>(() => { "nope".Is().Uri(_ => "factory message"); });
+        Assert.Contains("factory message", ex.Message);
+    }
+
+    [Fact]
+    public void Absolute_message_factory_is_lazy() {
+        var calls = 0;
+        AbsoluteUrl.Is().Uri().Absolute(_ => { calls++; return "factory message"; });
+        Assert.Equal(0, calls);
+
+        var ex = Assert.Throws<AssertException>(() => { "a/b".Is().Uri(UriKind.RelativeOrAbsolute).Absolute(_ => "factory message"); });
+        Assert.Contains("factory message", ex.Message);
+    }
+
+    [Fact]
+    public void HaveScheme_message_factory_is_lazy() {
+        var calls = 0;
+        AbsoluteUrl.Is().Uri().HaveScheme("http", _ => { calls++; return "factory message"; });
+        Assert.Equal(0, calls);
+
+        var ex = Assert.Throws<AssertException>(() => { AbsoluteUrl.Is().Uri().HaveScheme("https", _ => "factory message"); });
+        Assert.Contains("factory message", ex.Message);
+    }
+
+    [Fact]
+    public void HaveHost_message_factory_is_lazy() {
+        var calls = 0;
+        AbsoluteUrl.Is().Uri().HaveHost("example.com", _ => { calls++; return "factory message"; });
+        Assert.Equal(0, calls);
+
+        var ex = Assert.Throws<AssertException>(() => { AbsoluteUrl.Is().Uri().HaveHost("other.com", _ => "factory message"); });
+        Assert.Contains("factory message", ex.Message);
+    }
+
+    [Fact]
+    public void HavePort_message_factory_is_lazy() {
+        var calls = 0;
+        "http://example.com:8080/".Is().Uri().HavePort(8080, _ => { calls++; return "factory message"; });
+        Assert.Equal(0, calls);
+
+        var ex = Assert.Throws<AssertException>(() => { "http://example.com:8080/".Is().Uri().HavePort(9090, _ => "factory message"); });
+        Assert.Contains("factory message", ex.Message);
+    }
+
+    [Fact]
+    public void Loopback_message_factory_is_lazy() {
+        var calls = 0;
+        "http://localhost/".Is().Uri().Loopback(_ => { calls++; return "factory message"; });
+        Assert.Equal(0, calls);
+
+        var ex = Assert.Throws<AssertException>(() => { AbsoluteUrl.Is().Uri().Loopback(_ => "factory message"); });
+        Assert.Contains("factory message", ex.Message);
+    }
 }

@@ -46,6 +46,32 @@ public static class UriAssertions {
     }
 
     /// <summary>
+    ///     Parses the asserted string into a <see cref="Uri" />, failing on invalid input, building the failure message lazily.
+    /// </summary>
+    /// <remarks>
+    ///     <paramref name="messageFactory" /> is required, receives the call-site context, and is invoked only in the failure branch.
+    /// </remarks>
+    [DebuggerStepThrough]
+    [StackTraceHidden]
+    [MethodImpl(MethodImplOptions.AggressiveInlining)]
+    public static Uri AsUri<TPolicy>(
+        this Assertion<string, TPolicy> assertion,
+        Func<AssertionContext, string> messageFactory,
+        UriKind kind = UriKind.Absolute
+    )
+        where TPolicy : struct, IAssertionPolicy {
+        var value = assertion.Value;
+
+        if (value is null)
+            assertion.FailNull("String must not be null.");
+
+        if (!System.Uri.TryCreate(value, kind, out var uri) || uri is null)
+            assertion.Fail(messageFactory(assertion.Context));
+
+        return uri;
+    }
+
+    /// <summary>
     ///     Parses the asserted string into a <see cref="System.Uri" /> and returns a chainable URI assertion.
     /// </summary>
     /// <typeparam name="TPolicy">The assertion failure policy.</typeparam>
@@ -80,6 +106,32 @@ public static class UriAssertions {
     }
 
     /// <summary>
+    ///     Parses the asserted string into a <see cref="System.Uri" /> and returns a chainable URI assertion, building the failure message lazily.
+    /// </summary>
+    /// <remarks>
+    ///     <paramref name="messageFactory" /> is required, receives the call-site context, and is invoked only in the failure branch.
+    /// </remarks>
+    [DebuggerStepThrough]
+    [StackTraceHidden]
+    [MethodImpl(MethodImplOptions.AggressiveInlining)]
+    public static Assertion<Uri, TPolicy> Uri<TPolicy>(
+        this Assertion<string, TPolicy> assertion,
+        Func<AssertionContext, string> messageFactory,
+        UriKind kind = UriKind.Absolute
+    )
+        where TPolicy : struct, IAssertionPolicy {
+        var value = assertion.Value;
+
+        if (value is null)
+            assertion.FailNull("String must not be null.");
+
+        if (!System.Uri.TryCreate(value, kind, out var uri) || uri is null)
+            assertion.Fail(messageFactory(assertion.Context));
+
+        return assertion.Refine(uri);
+    }
+
+    /// <summary>
     ///     Asserts that the URI is absolute.
     /// </summary>
     /// <typeparam name="TPolicy">The assertion failure policy.</typeparam>
@@ -103,6 +155,31 @@ public static class UriAssertions {
 
         if (!value.IsAbsoluteUri)
             assertion.Fail(message ?? "Uri must be absolute.");
+
+        return assertion;
+    }
+
+    /// <summary>
+    ///     Asserts that the URI is absolute, building the failure message lazily.
+    /// </summary>
+    /// <remarks>
+    ///     <paramref name="messageFactory" /> is required, receives the call-site context, and is invoked only in the failure branch.
+    /// </remarks>
+    [DebuggerStepThrough]
+    [StackTraceHidden]
+    [MethodImpl(MethodImplOptions.AggressiveInlining)]
+    public static Assertion<Uri, TPolicy> Absolute<TPolicy>(
+        this Assertion<Uri, TPolicy> assertion,
+        Func<AssertionContext, string> messageFactory
+    )
+        where TPolicy : struct, IAssertionPolicy {
+        var value = assertion.Value;
+
+        if (value is null)
+            assertion.FailNull(messageFactory(assertion.Context));
+
+        if (!value.IsAbsoluteUri)
+            assertion.Fail(messageFactory(assertion.Context));
 
         return assertion;
     }
@@ -142,6 +219,35 @@ public static class UriAssertions {
     }
 
     /// <summary>
+    ///     Asserts that the URI uses the given scheme, building the failure message lazily.
+    /// </summary>
+    /// <remarks>
+    ///     <paramref name="messageFactory" /> is required, receives the call-site context, and is invoked only in the failure branch.
+    /// </remarks>
+    [DebuggerStepThrough]
+    [StackTraceHidden]
+    [MethodImpl(MethodImplOptions.AggressiveInlining)]
+    public static Assertion<Uri, TPolicy> HaveScheme<TPolicy>(
+        this Assertion<Uri, TPolicy> assertion,
+        string scheme,
+        Func<AssertionContext, string> messageFactory,
+        StringComparison comparison = StringComparison.OrdinalIgnoreCase
+    )
+        where TPolicy : struct, IAssertionPolicy {
+        ThrowHelper.ThrowIfNull(scheme, nameof(scheme));
+
+        var value = assertion.Value;
+
+        if (value is null)
+            assertion.FailNull(messageFactory(assertion.Context));
+
+        if (!value.Scheme.Equals(scheme, comparison))
+            assertion.Fail(messageFactory(assertion.Context));
+
+        return assertion;
+    }
+
+    /// <summary>
     ///     Asserts that the URI targets the given host.
     /// </summary>
     /// <typeparam name="TPolicy">The assertion failure policy.</typeparam>
@@ -171,6 +277,35 @@ public static class UriAssertions {
 
         if (!value.Host.Equals(host, comparison))
             assertion.Fail(message ?? $"Uri must have host '{host}'.");
+
+        return assertion;
+    }
+
+    /// <summary>
+    ///     Asserts that the URI targets the given host, building the failure message lazily.
+    /// </summary>
+    /// <remarks>
+    ///     <paramref name="messageFactory" /> is required, receives the call-site context, and is invoked only in the failure branch.
+    /// </remarks>
+    [DebuggerStepThrough]
+    [StackTraceHidden]
+    [MethodImpl(MethodImplOptions.AggressiveInlining)]
+    public static Assertion<Uri, TPolicy> HaveHost<TPolicy>(
+        this Assertion<Uri, TPolicy> assertion,
+        string host,
+        Func<AssertionContext, string> messageFactory,
+        StringComparison comparison = StringComparison.OrdinalIgnoreCase
+    )
+        where TPolicy : struct, IAssertionPolicy {
+        ThrowHelper.ThrowIfNull(host, nameof(host));
+
+        var value = assertion.Value;
+
+        if (value is null)
+            assertion.FailNull(messageFactory(assertion.Context));
+
+        if (!value.Host.Equals(host, comparison))
+            assertion.Fail(messageFactory(assertion.Context));
 
         return assertion;
     }
@@ -206,6 +341,32 @@ public static class UriAssertions {
     }
 
     /// <summary>
+    ///     Asserts that the URI uses the given port, building the failure message lazily.
+    /// </summary>
+    /// <remarks>
+    ///     <paramref name="messageFactory" /> is required, receives the call-site context, and is invoked only in the failure branch.
+    /// </remarks>
+    [DebuggerStepThrough]
+    [StackTraceHidden]
+    [MethodImpl(MethodImplOptions.AggressiveInlining)]
+    public static Assertion<Uri, TPolicy> HavePort<TPolicy>(
+        this Assertion<Uri, TPolicy> assertion,
+        int port,
+        Func<AssertionContext, string> messageFactory
+    )
+        where TPolicy : struct, IAssertionPolicy {
+        var value = assertion.Value;
+
+        if (value is null)
+            assertion.FailNull(messageFactory(assertion.Context));
+
+        if (value.Port != port)
+            assertion.Fail(messageFactory(assertion.Context));
+
+        return assertion;
+    }
+
+    /// <summary>
     ///     Asserts that the URI is a loopback URI.
     /// </summary>
     /// <typeparam name="TPolicy">The assertion failure policy.</typeparam>
@@ -229,6 +390,31 @@ public static class UriAssertions {
 
         if (!value.IsLoopback)
             assertion.Fail(message ?? "Uri must be a loopback URI.");
+
+        return assertion;
+    }
+
+    /// <summary>
+    ///     Asserts that the URI is a loopback URI, building the failure message lazily.
+    /// </summary>
+    /// <remarks>
+    ///     <paramref name="messageFactory" /> is required, receives the call-site context, and is invoked only in the failure branch.
+    /// </remarks>
+    [DebuggerStepThrough]
+    [StackTraceHidden]
+    [MethodImpl(MethodImplOptions.AggressiveInlining)]
+    public static Assertion<Uri, TPolicy> Loopback<TPolicy>(
+        this Assertion<Uri, TPolicy> assertion,
+        Func<AssertionContext, string> messageFactory
+    )
+        where TPolicy : struct, IAssertionPolicy {
+        var value = assertion.Value;
+
+        if (value is null)
+            assertion.FailNull(messageFactory(assertion.Context));
+
+        if (!value.IsLoopback)
+            assertion.Fail(messageFactory(assertion.Context));
 
         return assertion;
     }

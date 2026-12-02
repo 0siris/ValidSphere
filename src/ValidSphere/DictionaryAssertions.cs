@@ -35,6 +35,29 @@ public static class DictionaryAssertions {
     }
 
     /// <summary>
+    ///     Asserts that the dictionary contains the specified key, building the failure message lazily.
+    /// </summary>
+    /// <remarks>
+    ///     <paramref name="messageFactory" /> is required, receives the call-site context, and is invoked only in the failure branch.
+    /// </remarks>
+    [DebuggerStepThrough]
+    [StackTraceHidden]
+    [MethodImpl(MethodImplOptions.AggressiveInlining)]
+    public static Assertion<Dictionary<TKey, TValue>, TPolicy> ContainsKey<TKey, TValue, TPolicy>(
+        this Assertion<Dictionary<TKey, TValue>, TPolicy> assertion,
+        TKey key,
+        Func<AssertionContext, string> messageFactory
+    )
+        where TKey : notnull
+        where TPolicy : struct, IAssertionPolicy {
+        if (!assertion.Value.ContainsKey(key)) {
+            assertion.Fail(messageFactory(assertion.Context));
+        }
+
+        return assertion;
+    }
+
+    /// <summary>
     ///     Asserts that the dictionary contains the specified key.
     /// </summary>
     [DebuggerStepThrough]
@@ -54,6 +77,28 @@ public static class DictionaryAssertions {
     }
 
     /// <summary>
+    ///     Asserts that the dictionary contains the specified key, building the failure message lazily.
+    /// </summary>
+    /// <remarks>
+    ///     <paramref name="messageFactory" /> is required, receives the call-site context, and is invoked only in the failure branch.
+    /// </remarks>
+    [DebuggerStepThrough]
+    [StackTraceHidden]
+    [MethodImpl(MethodImplOptions.AggressiveInlining)]
+    public static Assertion<IDictionary<TKey, TValue>, TPolicy> ContainsKey<TKey, TValue, TPolicy>(
+        this Assertion<IDictionary<TKey, TValue>, TPolicy> assertion,
+        TKey key,
+        Func<AssertionContext, string> messageFactory
+    )
+        where TPolicy : struct, IAssertionPolicy {
+        if (!assertion.Value.ContainsKey(key)) {
+            assertion.Fail(messageFactory(assertion.Context));
+        }
+
+        return assertion;
+    }
+
+    /// <summary>
     ///     Asserts that the dictionary contains the specified key.
     /// </summary>
     [DebuggerStepThrough]
@@ -67,6 +112,28 @@ public static class DictionaryAssertions {
         where TPolicy : struct, IAssertionPolicy {
         if (!assertion.Value.ContainsKey(key)) {
             assertion.Fail(message ?? $"Dictionary must contain key '{key}'.");
+        }
+
+        return assertion;
+    }
+
+    /// <summary>
+    ///     Asserts that the dictionary contains the specified key, building the failure message lazily.
+    /// </summary>
+    /// <remarks>
+    ///     <paramref name="messageFactory" /> is required, receives the call-site context, and is invoked only in the failure branch.
+    /// </remarks>
+    [DebuggerStepThrough]
+    [StackTraceHidden]
+    [MethodImpl(MethodImplOptions.AggressiveInlining)]
+    public static Assertion<IReadOnlyDictionary<TKey, TValue>, TPolicy> ContainsKey<TKey, TValue, TPolicy>(
+        this Assertion<IReadOnlyDictionary<TKey, TValue>, TPolicy> assertion,
+        TKey key,
+        Func<AssertionContext, string> messageFactory
+    )
+        where TPolicy : struct, IAssertionPolicy {
+        if (!assertion.Value.ContainsKey(key)) {
+            assertion.Fail(messageFactory(assertion.Context));
         }
 
         return assertion;
@@ -93,6 +160,29 @@ public static class DictionaryAssertions {
     }
 
     /// <summary>
+    ///     Asserts that the dictionary does not contain the specified key, building the failure message lazily.
+    /// </summary>
+    /// <remarks>
+    ///     <paramref name="messageFactory" /> is required, receives the call-site context, and is invoked only in the failure branch.
+    /// </remarks>
+    [DebuggerStepThrough]
+    [StackTraceHidden]
+    [MethodImpl(MethodImplOptions.AggressiveInlining)]
+    public static Assertion<Dictionary<TKey, TValue>, TPolicy> NotContainsKey<TKey, TValue, TPolicy>(
+        this Assertion<Dictionary<TKey, TValue>, TPolicy> assertion,
+        TKey key,
+        Func<AssertionContext, string> messageFactory
+    )
+        where TKey : notnull
+        where TPolicy : struct, IAssertionPolicy {
+        if (assertion.Value.ContainsKey(key)) {
+            assertion.Fail(messageFactory(assertion.Context));
+        }
+
+        return assertion;
+    }
+
+    /// <summary>
     ///     Asserts that the dictionary does not contain the specified key.
     /// </summary>
     [DebuggerStepThrough]
@@ -112,6 +202,28 @@ public static class DictionaryAssertions {
     }
 
     /// <summary>
+    ///     Asserts that the dictionary does not contain the specified key, building the failure message lazily.
+    /// </summary>
+    /// <remarks>
+    ///     <paramref name="messageFactory" /> is required, receives the call-site context, and is invoked only in the failure branch.
+    /// </remarks>
+    [DebuggerStepThrough]
+    [StackTraceHidden]
+    [MethodImpl(MethodImplOptions.AggressiveInlining)]
+    public static Assertion<IDictionary<TKey, TValue>, TPolicy> NotContainsKey<TKey, TValue, TPolicy>(
+        this Assertion<IDictionary<TKey, TValue>, TPolicy> assertion,
+        TKey key,
+        Func<AssertionContext, string> messageFactory
+    )
+        where TPolicy : struct, IAssertionPolicy {
+        if (assertion.Value.ContainsKey(key)) {
+            assertion.Fail(messageFactory(assertion.Context));
+        }
+
+        return assertion;
+    }
+
+    /// <summary>
     ///     Asserts that the dictionary does not contain the specified key.
     /// </summary>
     [DebuggerStepThrough]
@@ -125,6 +237,28 @@ public static class DictionaryAssertions {
         where TPolicy : struct, IAssertionPolicy {
         if (assertion.Value.ContainsKey(key)) {
             assertion.Fail(message ?? $"Dictionary must not contain key '{key}'.");
+        }
+
+        return assertion;
+    }
+
+    /// <summary>
+    ///     Asserts that the dictionary does not contain the specified key, building the failure message lazily.
+    /// </summary>
+    /// <remarks>
+    ///     <paramref name="messageFactory" /> is required, receives the call-site context, and is invoked only in the failure branch.
+    /// </remarks>
+    [DebuggerStepThrough]
+    [StackTraceHidden]
+    [MethodImpl(MethodImplOptions.AggressiveInlining)]
+    public static Assertion<IReadOnlyDictionary<TKey, TValue>, TPolicy> NotContainsKey<TKey, TValue, TPolicy>(
+        this Assertion<IReadOnlyDictionary<TKey, TValue>, TPolicy> assertion,
+        TKey key,
+        Func<AssertionContext, string> messageFactory
+    )
+        where TPolicy : struct, IAssertionPolicy {
+        if (assertion.Value.ContainsKey(key)) {
+            assertion.Fail(messageFactory(assertion.Context));
         }
 
         return assertion;

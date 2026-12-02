@@ -91,4 +91,84 @@ public sealed class EnumAssertionsTests {
         var ex = Assert.Throws<AssertException>(() => { ((Color)99).Is().Defined("custom"); });
         Assert.Contains("custom", ex.Message);
     }
+
+    [Fact]
+    public void Enum_string_message_factory_is_lazy() {
+        var calls = 0;
+        "Red".Is().Enum<Color>(_ => { calls++; return "factory message"; });
+        Assert.Equal(0, calls);
+
+        var ex = Assert.Throws<AssertException>(() => { "nope".Is().Enum<Color>(_ => "factory message"); });
+        Assert.Contains("factory message", ex.Message);
+    }
+
+    [Fact]
+    public void GuardEnum_string_message_factory_is_lazy() {
+        var calls = 0;
+        "Red".Guard().GuardEnum<Color>(_ => { calls++; return "factory message"; });
+        Assert.Equal(0, calls);
+
+        var ex = Assert.ThrowsAny<ArgumentException>(() => { "nope".Guard().GuardEnum<Color>(_ => "factory message"); });
+        Assert.Contains("factory message", ex.Message);
+    }
+
+    [Fact]
+    public void AsEnum_string_message_factory_is_lazy() {
+        var calls = 0;
+        "Red".Is().AsEnum<Color>(_ => { calls++; return "factory message"; });
+        Assert.Equal(0, calls);
+
+        var ex = Assert.Throws<AssertException>(() => { "nope".Is().AsEnum<Color>(_ => "factory message"); });
+        Assert.Contains("factory message", ex.Message);
+    }
+
+    [Fact]
+    public void AsGuardEnum_string_message_factory_is_lazy() {
+        var calls = 0;
+        "Red".Guard().AsGuardEnum<Color>(_ => { calls++; return "factory message"; });
+        Assert.Equal(0, calls);
+
+        var ex = Assert.ThrowsAny<ArgumentException>(() => { "nope".Guard().AsGuardEnum<Color>(_ => "factory message"); });
+        Assert.Contains("factory message", ex.Message);
+    }
+
+    [Fact]
+    public void Enum_int_message_factory_is_lazy() {
+        var calls = 0;
+        2.Is().Enum<Color>(_ => { calls++; return "factory message"; });
+        Assert.Equal(0, calls);
+
+        var ex = Assert.Throws<AssertException>(() => { 99.Is().Enum<Color>(_ => "factory message"); });
+        Assert.Contains("factory message", ex.Message);
+    }
+
+    [Fact]
+    public void GuardEnum_int_message_factory_is_lazy() {
+        var calls = 0;
+        2.Guard().GuardEnum<Color>(_ => { calls++; return "factory message"; });
+        Assert.Equal(0, calls);
+
+        var ex = Assert.ThrowsAny<ArgumentException>(() => { 99.Guard().GuardEnum<Color>(_ => "factory message"); });
+        Assert.Contains("factory message", ex.Message);
+    }
+
+    [Fact]
+    public void AsEnum_int_message_factory_is_lazy() {
+        var calls = 0;
+        2.Is().AsEnum<Color>(_ => { calls++; return "factory message"; });
+        Assert.Equal(0, calls);
+
+        var ex = Assert.Throws<AssertException>(() => { 99.Is().AsEnum<Color>(_ => "factory message"); });
+        Assert.Contains("factory message", ex.Message);
+    }
+
+    [Fact]
+    public void AsGuardEnum_int_message_factory_is_lazy() {
+        var calls = 0;
+        2.Guard().AsGuardEnum<Color>(_ => { calls++; return "factory message"; });
+        Assert.Equal(0, calls);
+
+        var ex = Assert.ThrowsAny<ArgumentException>(() => { 99.Guard().AsGuardEnum<Color>(_ => "factory message"); });
+        Assert.Contains("factory message", ex.Message);
+    }
 }
