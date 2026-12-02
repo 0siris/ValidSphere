@@ -36,6 +36,29 @@ public static class NumericAssertions {
     }
 
     /// <summary>
+    ///     Asserts that the subject is positive (greater than zero), building the failure message lazily.
+    /// </summary>
+    /// <remarks>
+    ///     <paramref name="messageFactory" /> is required, receives the call-site context, and is invoked only in the failure branch.
+    /// </remarks>
+    [DebuggerStepThrough]
+    [StackTraceHidden]
+    [MethodImpl(MethodImplOptions.AggressiveInlining)]
+    public static Assertion<T, TPolicy> Positive<T, TPolicy>(
+        this Assertion<T, TPolicy> assertion,
+        Func<AssertionContext, string> messageFactory
+    )
+        where T : IComparisonOperators<T, T, bool>, INumberBase<T>
+        where TPolicy : struct, IAssertionPolicy {
+        if (!(assertion.Value > T.Zero)) {
+            assertion.FailOutOfRange(assertion.Value,
+                                   messageFactory(assertion.Context));
+        }
+
+        return assertion;
+    }
+
+    /// <summary>
     ///     Asserts that the subject is non-negative (greater than or equal to zero).
     /// </summary>
     /// <typeparam name="T">The numeric type.</typeparam>
@@ -57,6 +80,29 @@ public static class NumericAssertions {
         if (!(assertion.Value >= T.Zero)) {
             assertion.FailOutOfRange(assertion.Value,
                                    message ?? "Value must be non-negative.");
+        }
+
+        return assertion;
+    }
+
+    /// <summary>
+    ///     Asserts that the subject is non-negative (greater than or equal to zero), building the failure message lazily.
+    /// </summary>
+    /// <remarks>
+    ///     <paramref name="messageFactory" /> is required, receives the call-site context, and is invoked only in the failure branch.
+    /// </remarks>
+    [DebuggerStepThrough]
+    [StackTraceHidden]
+    [MethodImpl(MethodImplOptions.AggressiveInlining)]
+    public static Assertion<T, TPolicy> NonNegative<T, TPolicy>(
+        this Assertion<T, TPolicy> assertion,
+        Func<AssertionContext, string> messageFactory
+    )
+        where T : IComparisonOperators<T, T, bool>, INumberBase<T>
+        where TPolicy : struct, IAssertionPolicy {
+        if (!(assertion.Value >= T.Zero)) {
+            assertion.FailOutOfRange(assertion.Value,
+                                   messageFactory(assertion.Context));
         }
 
         return assertion;
@@ -90,6 +136,29 @@ public static class NumericAssertions {
     }
 
     /// <summary>
+    ///     Asserts that the subject is negative (less than zero), building the failure message lazily.
+    /// </summary>
+    /// <remarks>
+    ///     <paramref name="messageFactory" /> is required, receives the call-site context, and is invoked only in the failure branch.
+    /// </remarks>
+    [DebuggerStepThrough]
+    [StackTraceHidden]
+    [MethodImpl(MethodImplOptions.AggressiveInlining)]
+    public static Assertion<T, TPolicy> Negative<T, TPolicy>(
+        this Assertion<T, TPolicy> assertion,
+        Func<AssertionContext, string> messageFactory
+    )
+        where T : IComparisonOperators<T, T, bool>, INumberBase<T>
+        where TPolicy : struct, IAssertionPolicy {
+        if (!(assertion.Value < T.Zero)) {
+            assertion.FailOutOfRange(assertion.Value,
+                                   messageFactory(assertion.Context));
+        }
+
+        return assertion;
+    }
+
+    /// <summary>
     ///     Asserts that the subject is zero.
     /// </summary>
     /// <typeparam name="T">The numeric type.</typeparam>
@@ -110,6 +179,28 @@ public static class NumericAssertions {
         where TPolicy : struct, IAssertionPolicy {
         if (!(assertion.Value == T.Zero)) {
             assertion.Fail(message ?? "Value must be zero.");
+        }
+
+        return assertion;
+    }
+
+    /// <summary>
+    ///     Asserts that the subject is zero, building the failure message lazily.
+    /// </summary>
+    /// <remarks>
+    ///     <paramref name="messageFactory" /> is required, receives the call-site context, and is invoked only in the failure branch.
+    /// </remarks>
+    [DebuggerStepThrough]
+    [StackTraceHidden]
+    [MethodImpl(MethodImplOptions.AggressiveInlining)]
+    public static Assertion<T, TPolicy> Zero<T, TPolicy>(
+        this Assertion<T, TPolicy> assertion,
+        Func<AssertionContext, string> messageFactory
+    )
+        where T : IEqualityOperators<T, T, bool>, INumberBase<T>
+        where TPolicy : struct, IAssertionPolicy {
+        if (!(assertion.Value == T.Zero)) {
+            assertion.Fail(messageFactory(assertion.Context));
         }
 
         return assertion;
@@ -142,6 +233,28 @@ public static class NumericAssertions {
     }
 
     /// <summary>
+    ///     Asserts that the subject is not zero, building the failure message lazily.
+    /// </summary>
+    /// <remarks>
+    ///     <paramref name="messageFactory" /> is required, receives the call-site context, and is invoked only in the failure branch.
+    /// </remarks>
+    [DebuggerStepThrough]
+    [StackTraceHidden]
+    [MethodImpl(MethodImplOptions.AggressiveInlining)]
+    public static Assertion<T, TPolicy> NonZero<T, TPolicy>(
+        this Assertion<T, TPolicy> assertion,
+        Func<AssertionContext, string> messageFactory
+    )
+        where T : IEqualityOperators<T, T, bool>, INumberBase<T>
+        where TPolicy : struct, IAssertionPolicy {
+        if (assertion.Value == T.Zero) {
+            assertion.Fail(messageFactory(assertion.Context));
+        }
+
+        return assertion;
+    }
+
+    /// <summary>
     ///     Asserts that the subject is even.
     /// </summary>
     /// <typeparam name="T">The integer type.</typeparam>
@@ -162,6 +275,28 @@ public static class NumericAssertions {
         where TPolicy : struct, IAssertionPolicy {
         if (!T.IsEvenInteger(assertion.Value)) {
             assertion.Fail(message ?? "Value must be even.");
+        }
+
+        return assertion;
+    }
+
+    /// <summary>
+    ///     Asserts that the subject is even, building the failure message lazily.
+    /// </summary>
+    /// <remarks>
+    ///     <paramref name="messageFactory" /> is required, receives the call-site context, and is invoked only in the failure branch.
+    /// </remarks>
+    [DebuggerStepThrough]
+    [StackTraceHidden]
+    [MethodImpl(MethodImplOptions.AggressiveInlining)]
+    public static Assertion<T, TPolicy> Even<T, TPolicy>(
+        this Assertion<T, TPolicy> assertion,
+        Func<AssertionContext, string> messageFactory
+    )
+        where T : IBinaryInteger<T>
+        where TPolicy : struct, IAssertionPolicy {
+        if (!T.IsEvenInteger(assertion.Value)) {
+            assertion.Fail(messageFactory(assertion.Context));
         }
 
         return assertion;
@@ -194,6 +329,28 @@ public static class NumericAssertions {
     }
 
     /// <summary>
+    ///     Asserts that the subject is odd, building the failure message lazily.
+    /// </summary>
+    /// <remarks>
+    ///     <paramref name="messageFactory" /> is required, receives the call-site context, and is invoked only in the failure branch.
+    /// </remarks>
+    [DebuggerStepThrough]
+    [StackTraceHidden]
+    [MethodImpl(MethodImplOptions.AggressiveInlining)]
+    public static Assertion<T, TPolicy> Odd<T, TPolicy>(
+        this Assertion<T, TPolicy> assertion,
+        Func<AssertionContext, string> messageFactory
+    )
+        where T : IBinaryInteger<T>
+        where TPolicy : struct, IAssertionPolicy {
+        if (!T.IsOddInteger(assertion.Value)) {
+            assertion.Fail(messageFactory(assertion.Context));
+        }
+
+        return assertion;
+    }
+
+    /// <summary>
     ///     Asserts that the subject is divisible by <paramref name="divisor" />.
     /// </summary>
     /// <typeparam name="T">The integer type.</typeparam>
@@ -220,6 +377,29 @@ public static class NumericAssertions {
         where TPolicy : struct, IAssertionPolicy {
         if (assertion.Value % divisor != T.Zero) {
             assertion.Fail(message ?? $"Value must be divisible by '{divisor}'.");
+        }
+
+        return assertion;
+    }
+
+    /// <summary>
+    ///     Asserts that the subject is divisible by <paramref name="divisor" />, building the failure message lazily.
+    /// </summary>
+    /// <remarks>
+    ///     <paramref name="messageFactory" /> is required, receives the call-site context, and is invoked only in the failure branch.
+    /// </remarks>
+    [DebuggerStepThrough]
+    [StackTraceHidden]
+    [MethodImpl(MethodImplOptions.AggressiveInlining)]
+    public static Assertion<T, TPolicy> DivisibleBy<T, TPolicy>(
+        this Assertion<T, TPolicy> assertion,
+        T divisor,
+        Func<AssertionContext, string> messageFactory
+    )
+        where T : IBinaryInteger<T>
+        where TPolicy : struct, IAssertionPolicy {
+        if (assertion.Value % divisor != T.Zero) {
+            assertion.Fail(messageFactory(assertion.Context));
         }
 
         return assertion;

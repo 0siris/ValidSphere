@@ -55,6 +55,41 @@ public static class MailAssertions {
     }
 
     /// <summary>
+    ///     Parses the asserted string into a <see cref="MailAddress" />, failing on invalid input, building the failure message lazily.
+    /// </summary>
+    /// <remarks>
+    ///     <paramref name="messageFactory" /> is required, receives the call-site context, and is invoked only in the failure branch.
+    /// </remarks>
+    [DebuggerStepThrough]
+    [StackTraceHidden]
+    [MethodImpl(MethodImplOptions.AggressiveInlining)]
+    public static MailAddress AsMailAddress<TPolicy>(
+        this Assertion<string, TPolicy> assertion,
+        Func<AssertionContext, string> messageFactory
+    )
+        where TPolicy : struct, IAssertionPolicy {
+        var value = assertion.Value;
+
+        if (value is null)
+            assertion.FailNull("String must not be null.");
+
+#if NETSTANDARD2_1
+        MailAddress? address = null;
+        try {
+            address = new System.Net.Mail.MailAddress(value);
+        }
+        catch (FormatException) { }
+        catch (ArgumentException) { }
+        if (address is null)
+#else
+        if (!System.Net.Mail.MailAddress.TryCreate(value, out var address) || address is null)
+#endif
+            assertion.Fail(messageFactory(assertion.Context));
+
+        return address;
+    }
+
+    /// <summary>
     ///     Parses the asserted string into a <see cref="System.Net.Mail.MailAddress" /> and returns a chainable mail assertion.
     /// </summary>
     /// <typeparam name="TPolicy">The assertion failure policy.</typeparam>
@@ -97,6 +132,41 @@ public static class MailAssertions {
     }
 
     /// <summary>
+    ///     Parses the asserted string into a <see cref="System.Net.Mail.MailAddress" /> and returns a chainable mail assertion, building the failure message lazily.
+    /// </summary>
+    /// <remarks>
+    ///     <paramref name="messageFactory" /> is required, receives the call-site context, and is invoked only in the failure branch.
+    /// </remarks>
+    [DebuggerStepThrough]
+    [StackTraceHidden]
+    [MethodImpl(MethodImplOptions.AggressiveInlining)]
+    public static Assertion<MailAddress, TPolicy> MailAddress<TPolicy>(
+        this Assertion<string, TPolicy> assertion,
+        Func<AssertionContext, string> messageFactory
+    )
+        where TPolicy : struct, IAssertionPolicy {
+        var value = assertion.Value;
+
+        if (value is null)
+            assertion.FailNull("String must not be null.");
+
+#if NETSTANDARD2_1
+        MailAddress? address = null;
+        try {
+            address = new System.Net.Mail.MailAddress(value);
+        }
+        catch (FormatException) { }
+        catch (ArgumentException) { }
+        if (address is null)
+#else
+        if (!System.Net.Mail.MailAddress.TryCreate(value, out var address) || address is null)
+#endif
+            assertion.Fail(messageFactory(assertion.Context));
+
+        return assertion.Refine(address);
+    }
+
+    /// <summary>
     ///     Asserts that the mail address targets the given host.
     /// </summary>
     /// <typeparam name="TPolicy">The assertion failure policy.</typeparam>
@@ -131,6 +201,35 @@ public static class MailAssertions {
     }
 
     /// <summary>
+    ///     Asserts that the mail address targets the given host, building the failure message lazily.
+    /// </summary>
+    /// <remarks>
+    ///     <paramref name="messageFactory" /> is required, receives the call-site context, and is invoked only in the failure branch.
+    /// </remarks>
+    [DebuggerStepThrough]
+    [StackTraceHidden]
+    [MethodImpl(MethodImplOptions.AggressiveInlining)]
+    public static Assertion<MailAddress, TPolicy> HaveHost<TPolicy>(
+        this Assertion<MailAddress, TPolicy> assertion,
+        string host,
+        Func<AssertionContext, string> messageFactory,
+        StringComparison comparison = StringComparison.OrdinalIgnoreCase
+    )
+        where TPolicy : struct, IAssertionPolicy {
+        ThrowHelper.ThrowIfNull(host, nameof(host));
+
+        var value = assertion.Value;
+
+        if (value is null)
+            assertion.FailNull(messageFactory(assertion.Context));
+
+        if (!value.Host.Equals(host, comparison))
+            assertion.Fail(messageFactory(assertion.Context));
+
+        return assertion;
+    }
+
+    /// <summary>
     ///     Asserts that the mail address has the given user part.
     /// </summary>
     /// <typeparam name="TPolicy">The assertion failure policy.</typeparam>
@@ -160,6 +259,35 @@ public static class MailAssertions {
 
         if (!value.User.Equals(user, comparison))
             assertion.Fail(message ?? $"Mail address must have user '{user}'.");
+
+        return assertion;
+    }
+
+    /// <summary>
+    ///     Asserts that the mail address has the given user part, building the failure message lazily.
+    /// </summary>
+    /// <remarks>
+    ///     <paramref name="messageFactory" /> is required, receives the call-site context, and is invoked only in the failure branch.
+    /// </remarks>
+    [DebuggerStepThrough]
+    [StackTraceHidden]
+    [MethodImpl(MethodImplOptions.AggressiveInlining)]
+    public static Assertion<MailAddress, TPolicy> HaveUser<TPolicy>(
+        this Assertion<MailAddress, TPolicy> assertion,
+        string user,
+        Func<AssertionContext, string> messageFactory,
+        StringComparison comparison = StringComparison.OrdinalIgnoreCase
+    )
+        where TPolicy : struct, IAssertionPolicy {
+        ThrowHelper.ThrowIfNull(user, nameof(user));
+
+        var value = assertion.Value;
+
+        if (value is null)
+            assertion.FailNull(messageFactory(assertion.Context));
+
+        if (!value.User.Equals(user, comparison))
+            assertion.Fail(messageFactory(assertion.Context));
 
         return assertion;
     }

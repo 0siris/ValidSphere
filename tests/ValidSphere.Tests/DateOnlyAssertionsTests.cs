@@ -38,4 +38,24 @@ public sealed class DateOnlyAssertionsTests {
         var ex = Assert.Throws<AssertException>(() => { new DateOnly(2000, 1, 1).Is().Today("custom"); });
         Assert.Contains("custom", ex.Message);
     }
+
+    [Fact]
+    public void Today_message_factory_is_lazy() {
+        var calls = 0;
+        DateOnly.FromDateTime(DateTime.Now).Is().Today(_ => { calls++; return "factory message"; });
+        Assert.Equal(0, calls);
+
+        var ex = Assert.Throws<AssertException>(() => { new DateOnly(2000, 1, 1).Is().Today(_ => "factory message"); });
+        Assert.Contains("factory message", ex.Message);
+    }
+
+    [Fact]
+    public void Weekday_message_factory_is_lazy() {
+        var calls = 0;
+        new DateOnly(2026, 9, 9).Is().Weekday(_ => { calls++; return "factory message"; });
+        Assert.Equal(0, calls);
+
+        var ex = Assert.Throws<AssertException>(() => { new DateOnly(2026, 9, 12).Is().Weekday(_ => "factory message"); });
+        Assert.Contains("factory message", ex.Message);
+    }
 }

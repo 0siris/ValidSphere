@@ -44,4 +44,24 @@ public sealed class DateTimeOffsetAssertionsTests {
         var ex = Assert.Throws<AssertException>(() => { value.Is().Utc("custom"); });
         Assert.Contains("custom", ex.Message);
     }
+
+    [Fact]
+    public void Utc_message_factory_is_lazy() {
+        var calls = 0;
+        new DateTimeOffset(2026, 1, 1, 12, 0, 0, TimeSpan.Zero).Is().Utc(_ => { calls++; return "factory message"; });
+        Assert.Equal(0, calls);
+
+        var ex = Assert.Throws<AssertException>(() => { new DateTimeOffset(2026, 1, 1, 12, 0, 0, TimeSpan.FromHours(2)).Is().Utc(_ => "factory message"); });
+        Assert.Contains("factory message", ex.Message);
+    }
+
+    [Fact]
+    public void HaveOffset_message_factory_is_lazy() {
+        var calls = 0;
+        new DateTimeOffset(2026, 1, 1, 12, 0, 0, TimeSpan.FromHours(2)).Is().HaveOffset(TimeSpan.FromHours(2), _ => { calls++; return "factory message"; });
+        Assert.Equal(0, calls);
+
+        var ex = Assert.Throws<AssertException>(() => { new DateTimeOffset(2026, 1, 1, 12, 0, 0, TimeSpan.FromHours(2)).Is().HaveOffset(TimeSpan.FromHours(1), _ => "factory message"); });
+        Assert.Contains("factory message", ex.Message);
+    }
 }

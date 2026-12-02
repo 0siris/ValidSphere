@@ -83,4 +83,54 @@ public sealed class CharAssertionsTests {
         var ex = Assert.Throws<AssertException>(() => { 'a'.Is().IsUpper("custom"); });
         Assert.Contains("custom", ex.Message);
     }
+
+    [Fact]
+    public void IsLetter_message_factory_is_lazy() {
+        var calls = 0;
+        'a'.Is().IsLetter(_ => { calls++; return "factory message"; });
+        Assert.Equal(0, calls);
+
+        var ex = Assert.Throws<AssertException>(() => { '5'.Is().IsLetter(_ => "factory message"); });
+        Assert.Contains("factory message", ex.Message);
+    }
+
+    [Fact]
+    public void IsDigit_message_factory_is_lazy() {
+        var calls = 0;
+        '5'.Is().IsDigit(_ => { calls++; return "factory message"; });
+        Assert.Equal(0, calls);
+
+        var ex = Assert.Throws<AssertException>(() => { 'a'.Is().IsDigit(_ => "factory message"); });
+        Assert.Contains("factory message", ex.Message);
+    }
+
+    [Fact]
+    public void IsWhiteSpace_message_factory_is_lazy() {
+        var calls = 0;
+        ' '.Is().IsWhiteSpace(_ => { calls++; return "factory message"; });
+        Assert.Equal(0, calls);
+
+        var ex = Assert.Throws<AssertException>(() => { 'a'.Is().IsWhiteSpace(_ => "factory message"); });
+        Assert.Contains("factory message", ex.Message);
+    }
+
+    [Fact]
+    public void IsUpper_message_factory_is_lazy() {
+        var calls = 0;
+        'A'.Is().IsUpper(_ => { calls++; return "factory message"; });
+        Assert.Equal(0, calls);
+
+        var ex = Assert.Throws<AssertException>(() => { 'a'.Is().IsUpper(_ => "factory message"); });
+        Assert.Contains("factory message", ex.Message);
+    }
+
+    [Fact]
+    public void IsLower_message_factory_is_lazy() {
+        var calls = 0;
+        'a'.Is().IsLower(_ => { calls++; return "factory message"; });
+        Assert.Equal(0, calls);
+
+        var ex = Assert.Throws<AssertException>(() => { 'A'.Is().IsLower(_ => "factory message"); });
+        Assert.Contains("factory message", ex.Message);
+    }
 }

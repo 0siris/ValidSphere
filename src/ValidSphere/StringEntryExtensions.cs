@@ -51,6 +51,32 @@ public static class StringEntryExtensions {
     }
 
     /// <summary>
+    ///     Asserts that the specified string is neither <see langword="null" /> nor empty, building the failure message lazily.
+    /// </summary>
+    /// <remarks>
+    ///     <paramref name="messageFactory" /> is required, receives the call-site context, and is invoked only in the failure branch.
+    /// </remarks>
+    [DebuggerStepThrough]
+    [MethodImpl(MethodImplOptions.AggressiveInlining)]
+    public static string AsNotNullOrEmpty(
+        [NotNull] this string? subject,
+        Func<AssertionContext, string> messageFactory,
+        [CallerArgumentExpression("subject")] string? expression = null,
+        [CallerMemberName] string? memberName = null,
+        [CallerFilePath] string? filePath = null,
+        [CallerLineNumber] int lineNumber = 0
+    ) {
+        var context = new AssertionContext(expression, memberName, filePath, lineNumber);
+        if (subject is null)
+            IsPolicy.FailNull(context, messageFactory(context));
+
+        if (subject.Length == 0)
+            IsPolicy.Fail(context, messageFactory(context));
+
+        return subject;
+    }
+
+    /// <summary>
     ///     Asserts that the specified string is neither <see langword="null" />, empty,
     ///     nor composed exclusively of white-space characters.
     /// </summary>
@@ -84,6 +110,33 @@ public static class StringEntryExtensions {
 
         if (string.IsNullOrWhiteSpace(subject))
             IsPolicy.Fail(context, message ?? "String must not be empty or whitespace.");
+
+        return subject;
+    }
+
+    /// <summary>
+    ///     Asserts that the specified string is neither <see langword="null" />, empty,
+    ///     nor composed exclusively of white-space characters, building the failure message lazily.
+    /// </summary>
+    /// <remarks>
+    ///     <paramref name="messageFactory" /> is required, receives the call-site context, and is invoked only in the failure branch.
+    /// </remarks>
+    [DebuggerStepThrough]
+    [MethodImpl(MethodImplOptions.AggressiveInlining)]
+    public static string AsNotNullOrWhiteSpace(
+        [NotNull] this string? subject,
+        Func<AssertionContext, string> messageFactory,
+        [CallerArgumentExpression("subject")] string? expression = null,
+        [CallerMemberName] string? memberName = null,
+        [CallerFilePath] string? filePath = null,
+        [CallerLineNumber] int lineNumber = 0
+    ) {
+        var context = new AssertionContext(expression, memberName, filePath, lineNumber);
+        if (subject is null)
+            IsPolicy.FailNull(context, messageFactory(context));
+
+        if (string.IsNullOrWhiteSpace(subject))
+            IsPolicy.Fail(context, messageFactory(context));
 
         return subject;
     }
@@ -124,6 +177,32 @@ public static class StringEntryExtensions {
 
         if (subject.Length == 0)
             GuardPolicy.Fail(context, message ?? "String must not be empty.");
+
+        return subject;
+    }
+
+    /// <summary>
+    ///     Validates that the specified string argument is neither <see langword="null" /> nor empty, building the failure message lazily.
+    /// </summary>
+    /// <remarks>
+    ///     <paramref name="messageFactory" /> is required, receives the call-site context, and is invoked only in the failure branch.
+    /// </remarks>
+    [DebuggerStepThrough]
+    [MethodImpl(MethodImplOptions.AggressiveInlining)]
+    public static string AsGuardNotNullOrEmpty(
+        [NotNull] this string? subject,
+        Func<AssertionContext, string> messageFactory,
+        [CallerArgumentExpression("subject")] string? expression = null,
+        [CallerMemberName] string? memberName = null,
+        [CallerFilePath] string? filePath = null,
+        [CallerLineNumber] int lineNumber = 0
+    ) {
+        var context = new AssertionContext(expression, memberName, filePath, lineNumber);
+        if (subject is null)
+            GuardPolicy.FailNull(context, messageFactory(context));
+
+        if (subject.Length == 0)
+            GuardPolicy.Fail(context, messageFactory(context));
 
         return subject;
     }
@@ -170,6 +249,33 @@ public static class StringEntryExtensions {
     }
 
     /// <summary>
+    ///     Validates that the specified string argument is neither <see langword="null" />, empty,
+    ///     nor composed exclusively of white-space characters, building the failure message lazily.
+    /// </summary>
+    /// <remarks>
+    ///     <paramref name="messageFactory" /> is required, receives the call-site context, and is invoked only in the failure branch.
+    /// </remarks>
+    [DebuggerStepThrough]
+    [MethodImpl(MethodImplOptions.AggressiveInlining)]
+    public static string AsGuardNotNullOrWhiteSpace(
+        [NotNull] this string? subject,
+        Func<AssertionContext, string> messageFactory,
+        [CallerArgumentExpression("subject")] string? expression = null,
+        [CallerMemberName] string? memberName = null,
+        [CallerFilePath] string? filePath = null,
+        [CallerLineNumber] int lineNumber = 0
+    ) {
+        var context = new AssertionContext(expression, memberName, filePath, lineNumber);
+        if (subject is null)
+            GuardPolicy.FailNull(context, messageFactory(context));
+
+        if (string.IsNullOrWhiteSpace(subject))
+            GuardPolicy.Fail(context, messageFactory(context));
+
+        return subject;
+    }
+
+    /// <summary>
     ///     Validates that the specified string is not empty and returns it.
     /// </summary>
     /// <param name="subject">
@@ -205,6 +311,32 @@ public static class StringEntryExtensions {
 
         if (subject.Length == 0)
             IsPolicy.Fail(context, message ?? "String must not be empty.");
+
+        return subject;
+    }
+
+    /// <summary>
+    ///     Validates that the specified string is not empty and returns it, building the failure message lazily.
+    /// </summary>
+    /// <remarks>
+    ///     <paramref name="messageFactory" /> is required, receives the call-site context, and is invoked only in the failure branch.
+    /// </remarks>
+    [DebuggerStepThrough]
+    [MethodImpl(MethodImplOptions.AggressiveInlining)]
+    public static string AsNotEmpty(
+        [NotNull] this string? subject,
+        Func<AssertionContext, string> messageFactory,
+        [CallerArgumentExpression("subject")] string? expression = null,
+        [CallerMemberName] string? memberName = null,
+        [CallerFilePath] string? filePath = null,
+        [CallerLineNumber] int lineNumber = 0
+    ) {
+        var context = new AssertionContext(expression, memberName, filePath, lineNumber);
+        if (subject is null)
+            IsPolicy.FailNull(context, messageFactory(context));
+
+        if (subject.Length == 0)
+            IsPolicy.Fail(context, messageFactory(context));
 
         return subject;
     }
@@ -248,6 +380,32 @@ public static class StringEntryExtensions {
 
         if (subject.Length == 0)
             GuardPolicy.Fail(context, message ?? "String must not be empty.");
+
+        return subject;
+    }
+
+    /// <summary>
+    ///     Validates that the specified string argument is not empty and returns it, building the failure message lazily.
+    /// </summary>
+    /// <remarks>
+    ///     <paramref name="messageFactory" /> is required, receives the call-site context, and is invoked only in the failure branch.
+    /// </remarks>
+    [DebuggerStepThrough]
+    [MethodImpl(MethodImplOptions.AggressiveInlining)]
+    public static string AsGuardNotEmpty(
+        [NotNull] this string? subject,
+        Func<AssertionContext, string> messageFactory,
+        [CallerArgumentExpression("subject")] string? expression = null,
+        [CallerMemberName] string? memberName = null,
+        [CallerFilePath] string? filePath = null,
+        [CallerLineNumber] int lineNumber = 0
+    ) {
+        var context = new AssertionContext(expression, memberName, filePath, lineNumber);
+        if (subject is null)
+            GuardPolicy.FailNull(context, messageFactory(context));
+
+        if (subject.Length == 0)
+            GuardPolicy.Fail(context, messageFactory(context));
 
         return subject;
     }

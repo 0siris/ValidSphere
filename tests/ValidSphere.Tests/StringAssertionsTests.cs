@@ -217,4 +217,84 @@ public sealed class StringAssertionsTests {
         var ex = Assert.Throws<AssertException>(() => { "".Is().NotNull().NotEmpty("custom"); });
         Assert.Contains("custom", ex.Message);
     }
+
+    [Fact]
+    public void Length_message_factory_is_lazy() {
+        var calls = 0;
+        "abc".Is().NotNull().Length(3, _ => { calls++; return "factory message"; });
+        Assert.Equal(0, calls);
+
+        var ex = Assert.Throws<AssertException>(() => { "abc".Is().NotNull().Length(5, _ => "factory message"); });
+        Assert.Contains("factory message", ex.Message);
+    }
+
+    [Fact]
+    public void MinLength_message_factory_is_lazy() {
+        var calls = 0;
+        "abc".Is().NotNull().MinLength(2, _ => { calls++; return "factory message"; });
+        Assert.Equal(0, calls);
+
+        var ex = Assert.Throws<AssertException>(() => { "abc".Is().NotNull().MinLength(5, _ => "factory message"); });
+        Assert.Contains("factory message", ex.Message);
+    }
+
+    [Fact]
+    public void MaxLength_message_factory_is_lazy() {
+        var calls = 0;
+        "abc".Is().NotNull().MaxLength(5, _ => { calls++; return "factory message"; });
+        Assert.Equal(0, calls);
+
+        var ex = Assert.Throws<AssertException>(() => { "abc".Is().NotNull().MaxLength(2, _ => "factory message"); });
+        Assert.Contains("factory message", ex.Message);
+    }
+
+    [Fact]
+    public void LengthInRange_message_factory_is_lazy() {
+        var calls = 0;
+        "abc".Is().NotNull().LengthInRange(1, 5, _ => { calls++; return "factory message"; });
+        Assert.Equal(0, calls);
+
+        var ex = Assert.Throws<AssertException>(() => { "abc".Is().NotNull().LengthInRange(4, 5, _ => "factory message"); });
+        Assert.Contains("factory message", ex.Message);
+    }
+
+    [Fact]
+    public void Contains_message_factory_is_lazy() {
+        var calls = 0;
+        "abc".Is().NotNull().Contains("b", _ => { calls++; return "factory message"; });
+        Assert.Equal(0, calls);
+
+        var ex = Assert.Throws<AssertException>(() => { "abc".Is().NotNull().Contains("z", _ => "factory message"); });
+        Assert.Contains("factory message", ex.Message);
+    }
+
+    [Fact]
+    public void StartsWith_message_factory_is_lazy() {
+        var calls = 0;
+        "abc".Is().NotNull().StartsWith("a", _ => { calls++; return "factory message"; });
+        Assert.Equal(0, calls);
+
+        var ex = Assert.Throws<AssertException>(() => { "abc".Is().NotNull().StartsWith("b", _ => "factory message"); });
+        Assert.Contains("factory message", ex.Message);
+    }
+
+    [Fact]
+    public void EndsWith_message_factory_is_lazy() {
+        var calls = 0;
+        "abc".Is().NotNull().EndsWith("c", _ => { calls++; return "factory message"; });
+        Assert.Equal(0, calls);
+
+        var ex = Assert.Throws<AssertException>(() => { "abc".Is().NotNull().EndsWith("b", _ => "factory message"); });
+        Assert.Contains("factory message", ex.Message);
+    }
+
+    [Fact]
+    public void Matches_message_factory_is_lazy() {
+        var calls = 0;
+        "aaa".Is().NotNull().Matches(new Regex("^a+$"), _ => { calls++; return "factory message"; });
+        Assert.Equal(0, calls);
+
+        var ex = Assert.Throws<AssertException>(() => { "b".Is().NotNull().Matches(new Regex("^a+$"), _ => "factory message"); });
+        Assert.Contains("factory message", ex.Message);
+    }
 }

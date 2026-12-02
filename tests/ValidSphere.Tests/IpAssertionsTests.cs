@@ -91,4 +91,54 @@ public sealed class IpAssertionsTests {
         var ex = Assert.Throws<AssertException>(() => { IPAddress.Loopback.Is().IPv6("custom"); });
         Assert.Contains("custom", ex.Message);
     }
+
+    [Fact]
+    public void Loopback_message_factory_is_lazy() {
+        var calls = 0;
+        IPAddress.Loopback.Is().Loopback(_ => { calls++; return "factory message"; });
+        Assert.Equal(0, calls);
+
+        var ex = Assert.Throws<AssertException>(() => { IPAddress.Parse("8.8.8.8").Is().Loopback(_ => "factory message"); });
+        Assert.Contains("factory message", ex.Message);
+    }
+
+    [Fact]
+    public void IPv4_message_factory_is_lazy() {
+        var calls = 0;
+        IPAddress.Loopback.Is().IPv4(_ => { calls++; return "factory message"; });
+        Assert.Equal(0, calls);
+
+        var ex = Assert.Throws<AssertException>(() => { IPAddress.IPv6Loopback.Is().IPv4(_ => "factory message"); });
+        Assert.Contains("factory message", ex.Message);
+    }
+
+    [Fact]
+    public void IPv6_message_factory_is_lazy() {
+        var calls = 0;
+        IPAddress.IPv6Loopback.Is().IPv6(_ => { calls++; return "factory message"; });
+        Assert.Equal(0, calls);
+
+        var ex = Assert.Throws<AssertException>(() => { IPAddress.Loopback.Is().IPv6(_ => "factory message"); });
+        Assert.Contains("factory message", ex.Message);
+    }
+
+    [Fact]
+    public void HavePort_message_factory_is_lazy() {
+        var calls = 0;
+        new IPEndPoint(IPAddress.Loopback, 8080).Is().HavePort(8080, _ => { calls++; return "factory message"; });
+        Assert.Equal(0, calls);
+
+        var ex = Assert.Throws<AssertException>(() => { new IPEndPoint(IPAddress.Loopback, 8080).Is().HavePort(9090, _ => "factory message"); });
+        Assert.Contains("factory message", ex.Message);
+    }
+
+    [Fact]
+    public void EndPoint_Loopback_message_factory_is_lazy() {
+        var calls = 0;
+        new IPEndPoint(IPAddress.Loopback, 8080).Is().Loopback(_ => { calls++; return "factory message"; });
+        Assert.Equal(0, calls);
+
+        var ex = Assert.Throws<AssertException>(() => { new IPEndPoint(IPAddress.Parse("8.8.8.8"), 8080).Is().Loopback(_ => "factory message"); });
+        Assert.Contains("factory message", ex.Message);
+    }
 }

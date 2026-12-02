@@ -108,4 +108,54 @@ public sealed class FloatingPointAssertionsTests {
         var ex = Assert.Throws<AssertException>(() => { double.NaN.Is().NotNaN("custom"); });
         Assert.Contains("custom", ex.Message);
     }
+
+    [Fact]
+    public void NotNaN_message_factory_is_lazy() {
+        var calls = 0;
+        1.5.Is().NotNaN(_ => { calls++; return "factory message"; });
+        Assert.Equal(0, calls);
+
+        var ex = Assert.Throws<AssertException>(() => { double.NaN.Is().NotNaN(_ => "factory message"); });
+        Assert.Contains("factory message", ex.Message);
+    }
+
+    [Fact]
+    public void Finite_message_factory_is_lazy() {
+        var calls = 0;
+        1.5.Is().Finite(_ => { calls++; return "factory message"; });
+        Assert.Equal(0, calls);
+
+        var ex = Assert.Throws<AssertException>(() => { double.PositiveInfinity.Is().Finite(_ => "factory message"); });
+        Assert.Contains("factory message", ex.Message);
+    }
+
+    [Fact]
+    public void Infinite_message_factory_is_lazy() {
+        var calls = 0;
+        double.PositiveInfinity.Is().Infinite(_ => { calls++; return "factory message"; });
+        Assert.Equal(0, calls);
+
+        var ex = Assert.Throws<AssertException>(() => { 1.5.Is().Infinite(_ => "factory message"); });
+        Assert.Contains("factory message", ex.Message);
+    }
+
+    [Fact]
+    public void PositiveInfinity_message_factory_is_lazy() {
+        var calls = 0;
+        double.PositiveInfinity.Is().PositiveInfinity(_ => { calls++; return "factory message"; });
+        Assert.Equal(0, calls);
+
+        var ex = Assert.Throws<AssertException>(() => { double.NegativeInfinity.Is().PositiveInfinity(_ => "factory message"); });
+        Assert.Contains("factory message", ex.Message);
+    }
+
+    [Fact]
+    public void NegativeInfinity_message_factory_is_lazy() {
+        var calls = 0;
+        double.NegativeInfinity.Is().NegativeInfinity(_ => { calls++; return "factory message"; });
+        Assert.Equal(0, calls);
+
+        var ex = Assert.Throws<AssertException>(() => { double.PositiveInfinity.Is().NegativeInfinity(_ => "factory message"); });
+        Assert.Contains("factory message", ex.Message);
+    }
 }
