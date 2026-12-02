@@ -35,6 +35,7 @@ This keeps validation rules reusable while preserving the correct failure semant
   - [`Is()` vs. `Guard()`](#is-vs-guard)
   - [Chaining Assertions](#chaining-assertions)
   - [Using the Asserted Value](#using-the-asserted-value)
+  - [Asserting Asynchronous Results](#asserting-asynchronous-results)
 - [Assertion Reference](#assertion-reference)
   - [Common Assertions](#common-assertions)
   - [Nullability](#nullability)
@@ -377,6 +378,29 @@ AsGuardNotNull()
 ```
 
 The same principle applies to `AsNotNull()`.
+
+## Asserting Asynchronous Results
+
+`Is()` on a `Task<T>` asserts the task object, not its result. To assert the result of an awaited operation,
+use `IsAsync()` or `GuardAsync()` and pass the assertion chain as a lambda:
+
+```csharp
+var draft = await db.LegalDocumentDrafts
+    .SingleAsync(d => d.Id == draftId, cancellationToken)
+    .IsAsync(a => a.Satisfy(d => d.Status != LegalDraftStatus.Published, "Published legal drafts cannot be deleted"));
+```
+
+The entry point awaits the operation, runs the chain on its result and returns the asserted value. Both entry
+points exist for `Task<T>` and `ValueTask<T>`.
+
+- The captured expression is the awaited call, here `db.LegalDocumentDrafts.SingleAsync(...)`.
+- A refining assertion changes the result type. `await GetNameAsync().IsAsync(a => a.NotNull())` returns `string`,
+  not `string?`.
+- Exceptions and cancellation of the awaited operation propagate unchanged. An `InvalidOperationException` from
+  `SingleAsync` stays an `InvalidOperationException`, and a canceled query stays canceled.
+- The chain inside the lambda runs synchronously on the `Assertion<T, TPolicy>` struct. The only allocations are
+  those of the asynchronous wait. The `ValueTask<T>` overloads allocate nothing when the operation has already
+  completed.
 
 ---
 
@@ -1783,6 +1807,7 @@ Create a custom policy only when the **failure semantics** need to change.
 | Category | Assertions |
 | --- | --- |
 | Entry points | `Is()`, `Guard()` |
+| Async entry points | `IsAsync()`, `GuardAsync()` (on `Task<T>` and `ValueTask<T>`) |
 | Flow-aware null entry points | `AsNotNull()`, `AsGuardNotNull()`, `AsNotNullOrEmpty()`, `AsNotNullOrWhiteSpace()`, `AsNotEmpty()`, `AsGuardNotNullOrEmpty()`, `AsGuardNotNullOrWhiteSpace()`, `AsGuardNotEmpty()` |
 | Equality | `Eq()`, `NotEq()` |
 | Boolean | `True()`, `False()` |
