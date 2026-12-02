@@ -80,4 +80,63 @@ public sealed class SmokeTests {
     private static T RequireNonNull<T>(T? value) where T : class
         => value.Is().NotNull().Value;
 
+    [Fact]
+    public void OfType_message_factory_is_lazy() {
+        object text = "hello";
+        object number = 1;
+        var calls = 0;
+        text.Is().OfType<string>(_ => { calls++; return "factory message"; });
+        Assert.Equal(0, calls);
+
+        var ex = Assert.Throws<AssertException>(() => { number.Is().OfType<string>(_ => "factory message"); });
+        Assert.Contains("factory message", ex.Message);
+    }
+
+    [Fact]
+    public void AsNotNull_message_factory_is_lazy() {
+        string? valid = "hello";
+        string? invalid = null;
+        var calls = 0;
+        valid.AsNotNull(_ => { calls++; return "factory message"; });
+        Assert.Equal(0, calls);
+
+        var ex = Assert.Throws<AssertException>(() => { invalid.AsNotNull(_ => "factory message"); });
+        Assert.Contains("factory message", ex.Message);
+    }
+
+    [Fact]
+    public void AsNotNull_message_factory_is_lazy_struct() {
+        int? valid = 1;
+        int? invalid = null;
+        var calls = 0;
+        valid.AsNotNull(_ => { calls++; return "factory message"; });
+        Assert.Equal(0, calls);
+
+        var ex = Assert.Throws<AssertException>(() => { invalid.AsNotNull(_ => "factory message"); });
+        Assert.Contains("factory message", ex.Message);
+    }
+
+    [Fact]
+    public void AsGuardNotNull_message_factory_is_lazy() {
+        string? valid = "hello";
+        string? invalid = null;
+        var calls = 0;
+        valid.AsGuardNotNull(_ => { calls++; return "factory message"; });
+        Assert.Equal(0, calls);
+
+        var ex = Assert.ThrowsAny<ArgumentException>(() => { invalid.AsGuardNotNull(_ => "factory message"); });
+        Assert.Contains("factory message", ex.Message);
+    }
+
+    [Fact]
+    public void AsGuardNotNull_message_factory_is_lazy_struct() {
+        int? valid = 1;
+        int? invalid = null;
+        var calls = 0;
+        valid.AsGuardNotNull(_ => { calls++; return "factory message"; });
+        Assert.Equal(0, calls);
+
+        var ex = Assert.ThrowsAny<ArgumentException>(() => { invalid.AsGuardNotNull(_ => "factory message"); });
+        Assert.Contains("factory message", ex.Message);
+    }
 }

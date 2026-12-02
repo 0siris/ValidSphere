@@ -103,6 +103,25 @@ public readonly struct Assertion<T, TPolicy>
     }
 
     /// <summary>
+    ///     Asserts that the subject is compatible with <typeparamref name="TExpected" /> and refines
+    ///     the assertion to that type, building the failure message lazily.
+    /// </summary>
+    /// <remarks>
+    ///     <paramref name="messageFactory" /> is required, receives the call-site context, and is invoked only in the failure branch.
+    /// </remarks>
+    [DebuggerStepThrough]
+    [StackTraceHidden]
+    [MethodImpl(MethodImplOptions.AggressiveInlining)]
+    public Assertion<TExpected, TPolicy> OfType<TExpected>(Func<AssertionContext, string> messageFactory) {
+        if (subject is TExpected typed)
+            return Refine(typed);
+
+        Fail(messageFactory(context));
+
+        return default;
+    }
+
+    /// <summary>
     ///     Implicitly extracts the asserted value.
     /// </summary>
     /// <param name="assertion">The assertion whose value is returned.</param>
@@ -318,6 +337,30 @@ public static class AssertionEntryExtensions {
     }
 
     /// <summary>
+    ///     Asserts that the specified reference is not <see langword="null" />, building the failure message lazily.
+    /// </summary>
+    /// <remarks>
+    ///     <paramref name="messageFactory" /> is required, receives the call-site context, and is invoked only in the failure branch.
+    /// </remarks>
+    [MethodImpl(MethodImplOptions.AggressiveInlining)]
+    public static T AsNotNull<T>(
+        [NotNull] this T? subject,
+        Func<AssertionContext, string> messageFactory,
+        [CallerArgumentExpression("subject")] string? expression = null,
+        [CallerMemberName] string? memberName = null,
+        [CallerFilePath] string? filePath = null,
+        [CallerLineNumber] int lineNumber = 0
+    )
+        where T : class
+    {
+        var context = new AssertionContext(expression, memberName, filePath, lineNumber);
+        if (subject is null)
+            IsPolicy.FailNull(context, messageFactory(context));
+
+        return subject;
+    }
+
+    /// <summary>
     ///     Asserts that the specified nullable value type contains a value.
     /// </summary>
     /// <typeparam name="T">The underlying value type.</typeparam>
@@ -369,6 +412,37 @@ public static class AssertionEntryExtensions {
             IsPolicy.FailNull(
                                   context,
                                   message ?? "Value must have a value.");
+
+        return subject.GetValueOrDefault();
+    }
+
+    /// <summary>
+    ///     Asserts that the specified nullable value type contains a value, building the failure message lazily.
+    /// </summary>
+    /// <remarks>
+    ///     <paramref name="messageFactory" /> is required, receives the call-site context, and is invoked only in the failure branch.
+    /// </remarks>
+    [DebuggerStepThrough]
+    [MethodImpl(MethodImplOptions.AggressiveInlining)]
+    public static T AsNotNull<T>(
+        [NotNull] this T? subject,
+        Func<AssertionContext, string> messageFactory,
+        [CallerArgumentExpression("subject")] string? expression = null,
+        [CallerMemberName] string? memberName = null,
+        [CallerFilePath] string? filePath = null,
+        [CallerLineNumber] int lineNumber = 0
+    )
+        where T : struct {
+        var context = new AssertionContext(
+                                           expression,
+                                           memberName,
+                                           filePath,
+                                           lineNumber);
+
+        if (!subject.HasValue)
+            IsPolicy.FailNull(
+                                  context,
+                                  messageFactory(context));
 
         return subject.GetValueOrDefault();
     }
@@ -429,6 +503,30 @@ public static class AssertionEntryExtensions {
     }
 
     /// <summary>
+    ///     Validates that the specified argument or precondition value is not
+    ///     <see langword="null" />, building the failure message lazily.
+    /// </summary>
+    /// <remarks>
+    ///     <paramref name="messageFactory" /> is required, receives the call-site context, and is invoked only in the failure branch.
+    /// </remarks>
+    [MethodImpl(MethodImplOptions.AggressiveInlining)]
+    public static T AsGuardNotNull<T>(
+        [NotNull] this T? subject,
+        Func<AssertionContext, string> messageFactory,
+        [CallerArgumentExpression("subject")] string? expression = null,
+        [CallerMemberName] string? memberName = null,
+        [CallerFilePath] string? filePath = null,
+        [CallerLineNumber] int lineNumber = 0
+    )
+        where T : class {
+        var context = new AssertionContext(expression, memberName, filePath, lineNumber);
+        if (subject is null)
+            GuardPolicy.FailNull(context, messageFactory(context));
+
+        return subject;
+    }
+
+    /// <summary>
 ///     Validates that the specified nullable value-type argument contains a value.
 /// </summary>
 /// <typeparam name="T">The underlying value type.</typeparam>
@@ -480,6 +578,37 @@ public static T AsGuardNotNull<T>(
         GuardPolicy.FailNull(
             context,
             message ?? "Value must have a value.");
+
+    return subject.GetValueOrDefault();
+}
+
+/// <summary>
+///     Validates that the specified nullable value-type argument contains a value, building the failure message lazily.
+/// </summary>
+/// <remarks>
+///     <paramref name="messageFactory" /> is required, receives the call-site context, and is invoked only in the failure branch.
+/// </remarks>
+[DebuggerStepThrough]
+[MethodImpl(MethodImplOptions.AggressiveInlining)]
+public static T AsGuardNotNull<T>(
+    [NotNull] this T? subject,
+    Func<AssertionContext, string> messageFactory,
+    [CallerArgumentExpression("subject")] string? expression = null,
+    [CallerMemberName] string? memberName = null,
+    [CallerFilePath] string? filePath = null,
+    [CallerLineNumber] int lineNumber = 0
+)
+    where T : struct {
+    var context = new AssertionContext(
+        expression,
+        memberName,
+        filePath,
+        lineNumber);
+
+    if (!subject.HasValue)
+        GuardPolicy.FailNull(
+            context,
+            messageFactory(context));
 
     return subject.GetValueOrDefault();
 }

@@ -185,6 +185,30 @@ public static class StringAssertions {
     }
 
     /// <summary>
+    ///     Asserts that the string has exactly the specified length, building the failure message lazily.
+    /// </summary>
+    /// <remarks>
+    ///     <paramref name="messageFactory" /> is required, receives the call-site context, and is invoked only in the failure branch.
+    /// </remarks>
+    [DebuggerStepThrough]
+    [StackTraceHidden]
+    [MethodImpl(MethodImplOptions.AggressiveInlining)]
+    public static Assertion<string, TPolicy> Length<TPolicy>(
+        this Assertion<string, TPolicy> assertion,
+        int expected,
+        Func<AssertionContext, string> messageFactory
+    )
+        where TPolicy : struct, IAssertionPolicy {
+        var actual = assertion.Value.Length;
+
+        if (actual != expected) {
+            assertion.Fail(messageFactory(assertion.Context));
+        }
+
+        return assertion;
+    }
+
+    /// <summary>
     ///     Asserts that the string is at least the specified length.
     /// </summary>
     /// <typeparam name="TPolicy">The assertion failure policy.</typeparam>
@@ -211,6 +235,28 @@ public static class StringAssertions {
     }
 
     /// <summary>
+    ///     Asserts that the string is at least the specified length, building the failure message lazily.
+    /// </summary>
+    /// <remarks>
+    ///     <paramref name="messageFactory" /> is required, receives the call-site context, and is invoked only in the failure branch.
+    /// </remarks>
+    [DebuggerStepThrough]
+    [StackTraceHidden]
+    [MethodImpl(MethodImplOptions.AggressiveInlining)]
+    public static Assertion<string, TPolicy> MinLength<TPolicy>(
+        this Assertion<string, TPolicy> assertion,
+        int minimum,
+        Func<AssertionContext, string> messageFactory
+    )
+        where TPolicy : struct, IAssertionPolicy {
+        if (assertion.Value.Length < minimum) {
+            assertion.Fail(messageFactory(assertion.Context));
+        }
+
+        return assertion;
+    }
+
+    /// <summary>
     ///     Asserts that the string is at most the specified length.
     /// </summary>
     /// <typeparam name="TPolicy">The assertion failure policy.</typeparam>
@@ -231,6 +277,28 @@ public static class StringAssertions {
         where TPolicy : struct, IAssertionPolicy {
         if (assertion.Value.Length > maximum) {
             assertion.Fail(message ?? $"String length must be at most '{maximum}'.");
+        }
+
+        return assertion;
+    }
+
+    /// <summary>
+    ///     Asserts that the string is at most the specified length, building the failure message lazily.
+    /// </summary>
+    /// <remarks>
+    ///     <paramref name="messageFactory" /> is required, receives the call-site context, and is invoked only in the failure branch.
+    /// </remarks>
+    [DebuggerStepThrough]
+    [StackTraceHidden]
+    [MethodImpl(MethodImplOptions.AggressiveInlining)]
+    public static Assertion<string, TPolicy> MaxLength<TPolicy>(
+        this Assertion<string, TPolicy> assertion,
+        int maximum,
+        Func<AssertionContext, string> messageFactory
+    )
+        where TPolicy : struct, IAssertionPolicy {
+        if (assertion.Value.Length > maximum) {
+            assertion.Fail(messageFactory(assertion.Context));
         }
 
         return assertion;
@@ -268,6 +336,32 @@ public static class StringAssertions {
     }
 
     /// <summary>
+    ///     Asserts that the string length lies within the inclusive range
+    ///     <paramref name="minimum" /> through <paramref name="maximum" />, building the failure message lazily.
+    /// </summary>
+    /// <remarks>
+    ///     <paramref name="messageFactory" /> is required, receives the call-site context, and is invoked only in the failure branch.
+    /// </remarks>
+    [DebuggerStepThrough]
+    [StackTraceHidden]
+    [MethodImpl(MethodImplOptions.AggressiveInlining)]
+    public static Assertion<string, TPolicy> LengthInRange<TPolicy>(
+        this Assertion<string, TPolicy> assertion,
+        int minimum,
+        int maximum,
+        Func<AssertionContext, string> messageFactory
+    )
+        where TPolicy : struct, IAssertionPolicy {
+        var actual = assertion.Value.Length;
+
+        if (actual < minimum || actual > maximum) {
+            assertion.Fail(messageFactory(assertion.Context));
+        }
+
+        return assertion;
+    }
+
+    /// <summary>
     ///     Asserts that the string contains the specified substring.
     /// </summary>
     /// <typeparam name="TPolicy">The assertion failure policy.</typeparam>
@@ -292,6 +386,31 @@ public static class StringAssertions {
 
         if (!assertion.Value.Contains(substring, comparison)) {
             assertion.Fail(message ?? $"String must contain '{substring}'.");
+        }
+
+        return assertion;
+    }
+
+    /// <summary>
+    ///     Asserts that the string contains the specified substring, building the failure message lazily.
+    /// </summary>
+    /// <remarks>
+    ///     <paramref name="messageFactory" /> is required, receives the call-site context, and is invoked only in the failure branch.
+    /// </remarks>
+    [DebuggerStepThrough]
+    [StackTraceHidden]
+    [MethodImpl(MethodImplOptions.AggressiveInlining)]
+    public static Assertion<string, TPolicy> Contains<TPolicy>(
+        this Assertion<string, TPolicy> assertion,
+        string substring,
+        Func<AssertionContext, string> messageFactory,
+        StringComparison comparison = StringComparison.Ordinal
+    )
+        where TPolicy : struct, IAssertionPolicy {
+        ThrowHelper.ThrowIfNull(substring, nameof(substring));
+
+        if (!assertion.Value.Contains(substring, comparison)) {
+            assertion.Fail(messageFactory(assertion.Context));
         }
 
         return assertion;
@@ -328,6 +447,31 @@ public static class StringAssertions {
     }
 
     /// <summary>
+    ///     Asserts that the string starts with the specified prefix, building the failure message lazily.
+    /// </summary>
+    /// <remarks>
+    ///     <paramref name="messageFactory" /> is required, receives the call-site context, and is invoked only in the failure branch.
+    /// </remarks>
+    [DebuggerStepThrough]
+    [StackTraceHidden]
+    [MethodImpl(MethodImplOptions.AggressiveInlining)]
+    public static Assertion<string, TPolicy> StartsWith<TPolicy>(
+        this Assertion<string, TPolicy> assertion,
+        string prefix,
+        Func<AssertionContext, string> messageFactory,
+        StringComparison comparison = StringComparison.Ordinal
+    )
+        where TPolicy : struct, IAssertionPolicy {
+        ThrowHelper.ThrowIfNull(prefix, nameof(prefix));
+
+        if (!assertion.Value.StartsWith(prefix, comparison)) {
+            assertion.Fail(messageFactory(assertion.Context));
+        }
+
+        return assertion;
+    }
+
+    /// <summary>
     ///     Asserts that the string ends with the specified suffix.
     /// </summary>
     /// <typeparam name="TPolicy">The assertion failure policy.</typeparam>
@@ -358,6 +502,31 @@ public static class StringAssertions {
     }
 
     /// <summary>
+    ///     Asserts that the string ends with the specified suffix, building the failure message lazily.
+    /// </summary>
+    /// <remarks>
+    ///     <paramref name="messageFactory" /> is required, receives the call-site context, and is invoked only in the failure branch.
+    /// </remarks>
+    [DebuggerStepThrough]
+    [StackTraceHidden]
+    [MethodImpl(MethodImplOptions.AggressiveInlining)]
+    public static Assertion<string, TPolicy> EndsWith<TPolicy>(
+        this Assertion<string, TPolicy> assertion,
+        string suffix,
+        Func<AssertionContext, string> messageFactory,
+        StringComparison comparison = StringComparison.Ordinal
+    )
+        where TPolicy : struct, IAssertionPolicy {
+        ThrowHelper.ThrowIfNull(suffix, nameof(suffix));
+
+        if (!assertion.Value.EndsWith(suffix, comparison)) {
+            assertion.Fail(messageFactory(assertion.Context));
+        }
+
+        return assertion;
+    }
+
+    /// <summary>
     ///     Asserts that the string matches the specified regular expression.
     /// </summary>
     /// <typeparam name="TPolicy">The assertion failure policy.</typeparam>
@@ -380,6 +549,30 @@ public static class StringAssertions {
 
         if (!regex.IsMatch(assertion.Value)) {
             assertion.Fail(message ?? "String must match the required pattern.");
+        }
+
+        return assertion;
+    }
+
+    /// <summary>
+    ///     Asserts that the string matches the specified regular expression, building the failure message lazily.
+    /// </summary>
+    /// <remarks>
+    ///     <paramref name="messageFactory" /> is required, receives the call-site context, and is invoked only in the failure branch.
+    /// </remarks>
+    [DebuggerStepThrough]
+    [StackTraceHidden]
+    [MethodImpl(MethodImplOptions.AggressiveInlining)]
+    public static Assertion<string, TPolicy> Matches<TPolicy>(
+        this Assertion<string, TPolicy> assertion,
+        Regex regex,
+        Func<AssertionContext, string> messageFactory
+    )
+        where TPolicy : struct, IAssertionPolicy {
+        ThrowHelper.ThrowIfNull(regex, nameof(regex));
+
+        if (!regex.IsMatch(assertion.Value)) {
+            assertion.Fail(messageFactory(assertion.Context));
         }
 
         return assertion;

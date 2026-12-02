@@ -79,6 +79,61 @@ public sealed class CoreAssertionsTests {
     }
 
     [Fact]
+    public void Satisfy_condition_skips_interpolated_message_when_true() {
+        var calls = 0;
+        5.Is().Satisfy(true, $"evaluated {++calls}");
+        Assert.Equal(0, calls);
+    }
+
+    [Fact]
+    public void Satisfy_condition_builds_interpolated_message_when_false() {
+        var value = 42;
+        var ex = Assert.Throws<AssertException>(() => { 5.Is().Satisfy(false, $"value {value:D4}"); });
+        Assert.Contains("value 0042", ex.Message);
+    }
+
+    [Fact]
+    public void Satisfy_condition_formats_interpolated_message_like_string_interpolation() {
+        var number = 7;
+        var text = "ab";
+        var expected = $"[{number,4}][{number,-4:D2}][{text.AsSpan()}][{null}][{text,3}]";
+
+        var ex = Assert.Throws<AssertException>(() => {
+            5.Is().Satisfy(false, $"[{number,4}][{number,-4:D2}][{text.AsSpan()}][{null}][{text,3}]");
+        });
+
+        Assert.Contains(expected, ex.Message);
+    }
+
+    [Fact]
+    public void True_skips_interpolated_message_when_true() {
+        var calls = 0;
+        true.Is().True($"evaluated {++calls}");
+        Assert.Equal(0, calls);
+    }
+
+    [Fact]
+    public void True_builds_interpolated_message_when_false() {
+        var value = 42;
+        var ex = Assert.Throws<AssertException>(() => { false.Is().True($"value {value}"); });
+        Assert.Contains("value 42", ex.Message);
+    }
+
+    [Fact]
+    public void False_skips_interpolated_message_when_false() {
+        var calls = 0;
+        false.Is().False($"evaluated {++calls}");
+        Assert.Equal(0, calls);
+    }
+
+    [Fact]
+    public void False_builds_interpolated_message_when_true() {
+        var value = 42;
+        var ex = Assert.Throws<AssertException>(() => { true.Is().False($"value {value}"); });
+        Assert.Contains("value 42", ex.Message);
+    }
+
+    [Fact]
     public void Satisfy_predicate_accepts_match() {
         5.Is().Satisfy(x => x > 0);
     }

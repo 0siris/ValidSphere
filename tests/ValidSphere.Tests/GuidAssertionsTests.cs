@@ -80,4 +80,44 @@ public sealed class GuidAssertionsTests {
         var ex = Assert.Throws<AssertException>(() => { value.Is().NotNull().NotEmpty("custom"); });
         Assert.Contains("custom", ex.Message);
     }
+
+    [Fact]
+    public void NotEmpty_message_factory_is_lazy() {
+        var calls = 0;
+        Guid.NewGuid().Is().NotEmpty(_ => { calls++; return "factory message"; });
+        Assert.Equal(0, calls);
+
+        var ex = Assert.Throws<AssertException>(() => { Guid.Empty.Is().NotEmpty(_ => "factory message"); });
+        Assert.Contains("factory message", ex.Message);
+    }
+
+    [Fact]
+    public void NotNullOrEmpty_message_factory_is_lazy() {
+        var calls = 0;
+        ((Guid?)Guid.NewGuid()).Is().NotNullOrEmpty(_ => { calls++; return "factory message"; });
+        Assert.Equal(0, calls);
+
+        var ex = Assert.Throws<AssertException>(() => { ((Guid?)Guid.Empty).Is().NotNullOrEmpty(_ => "factory message"); });
+        Assert.Contains("factory message", ex.Message);
+    }
+
+    [Fact]
+    public void AsGuid_message_factory_is_lazy() {
+        var calls = 0;
+        Sample.Is().AsGuid(_ => { calls++; return "factory message"; });
+        Assert.Equal(0, calls);
+
+        var ex = Assert.Throws<AssertException>(() => { "nope".Is().AsGuid(_ => "factory message"); });
+        Assert.Contains("factory message", ex.Message);
+    }
+
+    [Fact]
+    public void Guid_message_factory_is_lazy() {
+        var calls = 0;
+        Sample.Is().Guid(_ => { calls++; return "factory message"; });
+        Assert.Equal(0, calls);
+
+        var ex = Assert.Throws<AssertException>(() => { "nope".Is().Guid(_ => "factory message"); });
+        Assert.Contains("factory message", ex.Message);
+    }
 }

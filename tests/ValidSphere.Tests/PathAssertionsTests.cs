@@ -680,4 +680,371 @@ public sealed class PathAssertionsTests {
         Assert.ThrowsAny<ArgumentException>(() => { "sub".Guard().Directory().Absolute(); });
     }
 
+    [Fact]
+    public void AsFile_message_factory_is_lazy() {
+        var calls = 0;
+        "a.txt".Is().AsFile(_ => { calls++; return "unused"; });
+        Assert.Equal(0, calls);
+
+        var ex = Assert.Throws<AssertException>(() => { ((string?)null).Is().AsFile(_ => "factory message"); });
+        Assert.Contains("factory message", ex.Message);
+    }
+
+    [Fact]
+    public void AsDirectory_message_factory_is_lazy() {
+        var calls = 0;
+        "sub".Is().AsDirectory(_ => { calls++; return "unused"; });
+        Assert.Equal(0, calls);
+
+        var ex = Assert.Throws<AssertException>(() => { ((string?)null).Is().AsDirectory(_ => "factory message"); });
+        Assert.Contains("factory message", ex.Message);
+    }
+
+    [Fact]
+    public void File_message_factory_is_lazy() {
+        var calls = 0;
+        "a.txt".Is().File(_ => { calls++; return "unused"; });
+        Assert.Equal(0, calls);
+
+        var ex = Assert.Throws<AssertException>(() => { ((string?)null).Is().File(_ => "factory message"); });
+        Assert.Contains("factory message", ex.Message);
+    }
+
+    [Fact]
+    public void Directory_message_factory_is_lazy() {
+        var calls = 0;
+        "sub".Is().Directory(_ => { calls++; return "unused"; });
+        Assert.Equal(0, calls);
+
+        var ex = Assert.Throws<AssertException>(() => { ((string?)null).Is().Directory(_ => "factory message"); });
+        Assert.Contains("factory message", ex.Message);
+    }
+
+    [Fact]
+    public void Exists_message_factory_is_lazy_for_file() {
+        var root = NewRoot();
+        try {
+            var path = WriteFile(root, "a.txt");
+            var calls = 0;
+            path.Is().File().Exists(_ => { calls++; return "unused"; });
+            Assert.Equal(0, calls);
+
+            var ex = Assert.Throws<AssertException>(() => { Path.Combine(root, "missing.txt").Is().File().Exists(_ => "factory message"); });
+            Assert.Contains("factory message", ex.Message);
+        } finally {
+            Directory.Delete(root, true);
+        }
+    }
+
+    [Fact]
+    public void Exists_message_factory_is_lazy_for_directory() {
+        var root = NewRoot();
+        try {
+            var calls = 0;
+            root.Is().Directory().Exists(_ => { calls++; return "unused"; });
+            Assert.Equal(0, calls);
+
+            var ex = Assert.Throws<AssertException>(() => { Path.Combine(root, "missing").Is().Directory().Exists(_ => "factory message"); });
+            Assert.Contains("factory message", ex.Message);
+        } finally {
+            Directory.Delete(root, true);
+        }
+    }
+
+    [Fact]
+    public void HaveExtension_message_factory_is_lazy_single() {
+        var calls = 0;
+        "a.txt".Is().File().HaveExtension(".txt", _ => { calls++; return "unused"; });
+        Assert.Equal(0, calls);
+
+        var ex = Assert.Throws<AssertException>(() => { "a.txt".Is().File().HaveExtension(".md", _ => "factory message"); });
+        Assert.Contains("factory message", ex.Message);
+    }
+
+    [Fact]
+    public void HaveExtension_message_factory_is_lazy_array() {
+        var calls = 0;
+        "a.txt".Is().File().HaveExtension([".md", ".txt"], _ => { calls++; return "unused"; });
+        Assert.Equal(0, calls);
+
+        var ex = Assert.Throws<AssertException>(() => { "a.txt".Is().File().HaveExtension([".md"], _ => "factory message"); });
+        Assert.Contains("factory message", ex.Message);
+    }
+
+    [Fact]
+    public void HaveFileName_message_factory_is_lazy() {
+        var calls = 0;
+        "a.txt".Is().File().HaveFileName("a.txt", _ => { calls++; return "unused"; });
+        Assert.Equal(0, calls);
+
+        var ex = Assert.Throws<AssertException>(() => { "a.txt".Is().File().HaveFileName("b.txt", _ => "factory message"); });
+        Assert.Contains("factory message", ex.Message);
+    }
+
+    [Fact]
+    public void Absolute_message_factory_is_lazy_for_file() {
+        var calls = 0;
+        Path.GetFullPath("a.txt").Is().File().Absolute(_ => { calls++; return "unused"; });
+        Assert.Equal(0, calls);
+
+        var ex = Assert.Throws<AssertException>(() => { "a.txt".Is().File().Absolute(_ => "factory message"); });
+        Assert.Contains("factory message", ex.Message);
+    }
+
+    [Fact]
+    public void Absolute_message_factory_is_lazy_for_directory() {
+        var calls = 0;
+        Path.GetFullPath("sub").Is().Directory().Absolute(_ => { calls++; return "unused"; });
+        Assert.Equal(0, calls);
+
+        var ex = Assert.Throws<AssertException>(() => { "sub".Is().Directory().Absolute(_ => "factory message"); });
+        Assert.Contains("factory message", ex.Message);
+    }
+
+    [Fact]
+    public void NotExists_message_factory_is_lazy_for_file() {
+        var root = NewRoot();
+        try {
+            var path = WriteFile(root, "a.txt");
+            var calls = 0;
+            Path.Combine(root, "missing.txt").Is().File().NotExists(_ => { calls++; return "unused"; });
+            Assert.Equal(0, calls);
+
+            var ex = Assert.Throws<AssertException>(() => { path.Is().File().NotExists(_ => "factory message"); });
+            Assert.Contains("factory message", ex.Message);
+        } finally {
+            Directory.Delete(root, true);
+        }
+    }
+
+    [Fact]
+    public void NotExists_message_factory_is_lazy_for_directory() {
+        var root = NewRoot();
+        try {
+            var calls = 0;
+            Path.Combine(root, "missing").Is().Directory().NotExists(_ => { calls++; return "unused"; });
+            Assert.Equal(0, calls);
+
+            var ex = Assert.Throws<AssertException>(() => { root.Is().Directory().NotExists(_ => "factory message"); });
+            Assert.Contains("factory message", ex.Message);
+        } finally {
+            Directory.Delete(root, true);
+        }
+    }
+
+    [Fact]
+    public void NoExtension_message_factory_is_lazy() {
+        var calls = 0;
+        "a".Is().File().NoExtension(_ => { calls++; return "unused"; });
+        Assert.Equal(0, calls);
+
+        var ex = Assert.Throws<AssertException>(() => { "a.txt".Is().File().NoExtension(_ => "factory message"); });
+        Assert.Contains("factory message", ex.Message);
+    }
+
+    [Fact]
+    public void HaveName_message_factory_is_lazy() {
+        var calls = 0;
+        Path.Combine("a", "sub").Is().Directory().HaveName("sub", _ => { calls++; return "unused"; });
+        Assert.Equal(0, calls);
+
+        var ex = Assert.Throws<AssertException>(() => { Path.Combine("a", "sub").Is().Directory().HaveName("other", _ => "factory message"); });
+        Assert.Contains("factory message", ex.Message);
+    }
+
+    [Fact]
+    public void Empty_message_factory_is_lazy_for_file() {
+        var root = NewRoot();
+        try {
+            var empty = WriteFile(root, "empty.txt", "");
+            var full = WriteFile(root, "full.txt");
+            var calls = 0;
+            empty.Is().File().Empty(_ => { calls++; return "unused"; });
+            Assert.Equal(0, calls);
+
+            var ex = Assert.Throws<AssertException>(() => { full.Is().File().Empty(_ => "factory message"); });
+            Assert.Contains("factory message", ex.Message);
+        } finally {
+            Directory.Delete(root, true);
+        }
+    }
+
+    [Fact]
+    public void NotEmpty_message_factory_is_lazy_for_file() {
+        var root = NewRoot();
+        try {
+            var empty = WriteFile(root, "empty.txt", "");
+            var full = WriteFile(root, "full.txt");
+            var calls = 0;
+            full.Is().File().NotEmpty(_ => { calls++; return "unused"; });
+            Assert.Equal(0, calls);
+
+            var ex = Assert.Throws<AssertException>(() => { empty.Is().File().NotEmpty(_ => "factory message"); });
+            Assert.Contains("factory message", ex.Message);
+        } finally {
+            Directory.Delete(root, true);
+        }
+    }
+
+    [Fact]
+    public void Length_message_factory_is_lazy() {
+        var root = NewRoot();
+        try {
+            var path = WriteFile(root, "a.txt");
+            var calls = 0;
+            path.Is().File().Length(5, _ => { calls++; return "unused"; });
+            Assert.Equal(0, calls);
+
+            var ex = Assert.Throws<AssertException>(() => { path.Is().File().Length(3, _ => "factory message"); });
+            Assert.Contains("factory message", ex.Message);
+        } finally {
+            Directory.Delete(root, true);
+        }
+    }
+
+    [Fact]
+    public void MinLength_message_factory_is_lazy() {
+        var root = NewRoot();
+        try {
+            var path = WriteFile(root, "a.txt");
+            var calls = 0;
+            path.Is().File().MinLength(1, _ => { calls++; return "unused"; });
+            Assert.Equal(0, calls);
+
+            var ex = Assert.Throws<AssertException>(() => { path.Is().File().MinLength(9, _ => "factory message"); });
+            Assert.Contains("factory message", ex.Message);
+        } finally {
+            Directory.Delete(root, true);
+        }
+    }
+
+    [Fact]
+    public void MaxLength_message_factory_is_lazy() {
+        var root = NewRoot();
+        try {
+            var path = WriteFile(root, "a.txt");
+            var calls = 0;
+            path.Is().File().MaxLength(9, _ => { calls++; return "unused"; });
+            Assert.Equal(0, calls);
+
+            var ex = Assert.Throws<AssertException>(() => { path.Is().File().MaxLength(1, _ => "factory message"); });
+            Assert.Contains("factory message", ex.Message);
+        } finally {
+            Directory.Delete(root, true);
+        }
+    }
+
+    [Fact]
+    public void LengthInRange_message_factory_is_lazy() {
+        var root = NewRoot();
+        try {
+            var path = WriteFile(root, "a.txt");
+            var calls = 0;
+            path.Is().File().LengthInRange(1, 9, _ => { calls++; return "unused"; });
+            Assert.Equal(0, calls);
+
+            var ex = Assert.Throws<AssertException>(() => { path.Is().File().LengthInRange(9, 19, _ => "factory message"); });
+            Assert.Contains("factory message", ex.Message);
+        } finally {
+            Directory.Delete(root, true);
+        }
+    }
+
+    [Fact]
+    public void Empty_message_factory_is_lazy_for_directory() {
+        var root = NewRoot();
+        try {
+            var sub = Path.Combine(root, "sub");
+            Directory.CreateDirectory(sub);
+            WriteFile(root, "a.txt");
+            var calls = 0;
+            sub.Is().Directory().Empty(_ => { calls++; return "unused"; });
+            Assert.Equal(0, calls);
+
+            var ex = Assert.Throws<AssertException>(() => { root.Is().Directory().Empty(_ => "factory message"); });
+            Assert.Contains("factory message", ex.Message);
+        } finally {
+            Directory.Delete(root, true);
+        }
+    }
+
+    [Fact]
+    public void NotEmpty_message_factory_is_lazy_for_directory() {
+        var root = NewRoot();
+        try {
+            var sub = Path.Combine(root, "sub");
+            Directory.CreateDirectory(sub);
+            WriteFile(root, "a.txt");
+            var calls = 0;
+            root.Is().Directory().NotEmpty(_ => { calls++; return "unused"; });
+            Assert.Equal(0, calls);
+
+            var ex = Assert.Throws<AssertException>(() => { sub.Is().Directory().NotEmpty(_ => "factory message"); });
+            Assert.Contains("factory message", ex.Message);
+        } finally {
+            Directory.Delete(root, true);
+        }
+    }
+
+    [Fact]
+    public void ContainsFile_message_factory_is_lazy() {
+        var root = NewRoot();
+        try {
+            WriteFile(root, "a.txt");
+            var calls = 0;
+            root.Is().Directory().ContainsFile("a.txt", _ => { calls++; return "unused"; });
+            Assert.Equal(0, calls);
+
+            var ex = Assert.Throws<AssertException>(() => { root.Is().Directory().ContainsFile("missing.txt", _ => "factory message"); });
+            Assert.Contains("factory message", ex.Message);
+        } finally {
+            Directory.Delete(root, true);
+        }
+    }
+
+    [Fact]
+    public void ContainsDirectory_message_factory_is_lazy() {
+        var root = NewRoot();
+        try {
+            Directory.CreateDirectory(Path.Combine(root, "sub"));
+            var calls = 0;
+            root.Is().Directory().ContainsDirectory("sub", _ => { calls++; return "unused"; });
+            Assert.Equal(0, calls);
+
+            var ex = Assert.Throws<AssertException>(() => { root.Is().Directory().ContainsDirectory("missing", _ => "factory message"); });
+            Assert.Contains("factory message", ex.Message);
+        } finally {
+            Directory.Delete(root, true);
+        }
+    }
+
+    [Fact]
+    public void HaveFullPath_message_factory_is_lazy_for_file() {
+        var calls = 0;
+        "a.txt".Is().File().HaveFullPath(Path.GetFullPath("a.txt"), _ => { calls++; return "unused"; });
+        Assert.Equal(0, calls);
+
+        var ex = Assert.Throws<AssertException>(() => { "a.txt".Is().File().HaveFullPath(Path.GetFullPath("b.txt"), _ => "factory message"); });
+        Assert.Contains("factory message", ex.Message);
+    }
+
+    [Fact]
+    public void HaveFullPath_message_factory_is_lazy_for_directory() {
+        var calls = 0;
+        "sub".Is().Directory().HaveFullPath(Path.GetFullPath("sub"), _ => { calls++; return "unused"; });
+        Assert.Equal(0, calls);
+
+        var ex = Assert.Throws<AssertException>(() => { "sub".Is().Directory().HaveFullPath(Path.GetFullPath("other"), _ => "factory message"); });
+        Assert.Contains("factory message", ex.Message);
+    }
+
+    [Fact]
+    public void InDirectory_message_factory_is_lazy() {
+        var calls = 0;
+        Path.Combine(Path.GetFullPath("dir"), "a.txt").Is().File().InDirectory(Path.GetFullPath("dir"), _ => { calls++; return "unused"; });
+        Assert.Equal(0, calls);
+
+        var ex = Assert.Throws<AssertException>(() => { Path.Combine(Path.GetFullPath("dir"), "a.txt").Is().File().InDirectory(Path.GetFullPath("other"), _ => "factory message"); });
+        Assert.Contains("factory message", ex.Message);
+    }
 }

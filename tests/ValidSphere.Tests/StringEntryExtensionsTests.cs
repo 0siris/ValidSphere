@@ -87,4 +87,76 @@ public sealed class StringEntryExtensionsTests {
         var ex = Assert.Throws<AssertException>(() => { value.AsNotNullOrEmpty("custom"); });
         Assert.Contains("custom", ex.Message);
     }
+
+    [Fact]
+    public void AsNotNullOrEmpty_message_factory_is_lazy() {
+        string? valid = "x";
+        string? invalid = "";
+        var calls = 0;
+        valid.AsNotNullOrEmpty(_ => { calls++; return "factory message"; });
+        Assert.Equal(0, calls);
+
+        var ex = Assert.Throws<AssertException>(() => { invalid.AsNotNullOrEmpty(_ => "factory message"); });
+        Assert.Contains("factory message", ex.Message);
+    }
+
+    [Fact]
+    public void AsNotNullOrWhiteSpace_message_factory_is_lazy() {
+        string? valid = "x";
+        string? invalid = "  ";
+        var calls = 0;
+        valid.AsNotNullOrWhiteSpace(_ => { calls++; return "factory message"; });
+        Assert.Equal(0, calls);
+
+        var ex = Assert.Throws<AssertException>(() => { invalid.AsNotNullOrWhiteSpace(_ => "factory message"); });
+        Assert.Contains("factory message", ex.Message);
+    }
+
+    [Fact]
+    public void AsGuardNotNullOrEmpty_message_factory_is_lazy() {
+        string? valid = "x";
+        string? invalid = "";
+        var calls = 0;
+        valid.AsGuardNotNullOrEmpty(_ => { calls++; return "factory message"; });
+        Assert.Equal(0, calls);
+
+        var ex = Assert.ThrowsAny<ArgumentException>(() => { invalid.AsGuardNotNullOrEmpty(_ => "factory message"); });
+        Assert.Contains("factory message", ex.Message);
+    }
+
+    [Fact]
+    public void AsGuardNotNullOrWhiteSpace_message_factory_is_lazy() {
+        string? valid = "x";
+        string? invalid = "  ";
+        var calls = 0;
+        valid.AsGuardNotNullOrWhiteSpace(_ => { calls++; return "factory message"; });
+        Assert.Equal(0, calls);
+
+        var ex = Assert.ThrowsAny<ArgumentException>(() => { invalid.AsGuardNotNullOrWhiteSpace(_ => "factory message"); });
+        Assert.Contains("factory message", ex.Message);
+    }
+
+    [Fact]
+    public void AsNotEmpty_message_factory_is_lazy() {
+        string? valid = "x";
+        string? invalid = "";
+        var calls = 0;
+        valid.AsNotEmpty(_ => { calls++; return "factory message"; });
+        Assert.Equal(0, calls);
+
+        var ex = Assert.Throws<AssertException>(() => { invalid.AsNotEmpty(_ => "factory message"); });
+        Assert.Contains("factory message", ex.Message);
+    }
+
+    [Fact]
+    public void AsGuardNotEmpty_message_factory_is_lazy() {
+        string? valid = "x";
+        string? invalid = "";
+        var calls = 0;
+        valid.AsGuardNotEmpty(_ => { calls++; return "factory message"; });
+        Assert.Equal(0, calls);
+
+        var ex = Assert.ThrowsAny<ArgumentException>(() => { invalid.AsGuardNotEmpty(_ => "factory message"); });
+        Assert.Contains("factory message", ex.Message);
+    }
 }

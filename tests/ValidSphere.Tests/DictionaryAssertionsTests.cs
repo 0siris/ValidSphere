@@ -54,4 +54,68 @@ public sealed class DictionaryAssertionsTests {
         var ex = Assert.Throws<AssertException>(() => { new Dictionary<string, int>().Is().NotNull().ContainsKey("a", "custom"); });
         Assert.Contains("custom", ex.Message);
     }
+
+    [Fact]
+    public void ContainsKey_message_factory_is_lazy() {
+        var calls = 0;
+        new Dictionary<string, int> { ["a"] = 1 }.Is().NotNull().ContainsKey("a", _ => { calls++; return "factory message"; });
+        Assert.Equal(0, calls);
+
+        var ex = Assert.Throws<AssertException>(() => { new Dictionary<string, int>().Is().NotNull().ContainsKey("a", _ => "factory message"); });
+        Assert.Contains("factory message", ex.Message);
+    }
+
+    [Fact]
+    public void ContainsKey_message_factory_is_lazy_interface() {
+        IDictionary<string, int> dict = new Dictionary<string, int> { ["a"] = 1 };
+        var calls = 0;
+        dict.Is().ContainsKey("a", _ => { calls++; return "factory message"; });
+        Assert.Equal(0, calls);
+
+        var ex = Assert.Throws<AssertException>(() => { dict.Is().ContainsKey("b", _ => "factory message"); });
+        Assert.Contains("factory message", ex.Message);
+    }
+
+    [Fact]
+    public void ContainsKey_message_factory_is_lazy_readonly() {
+        IReadOnlyDictionary<string, int> ro = new Dictionary<string, int> { ["a"] = 1 };
+        var calls = 0;
+        ro.Is().ContainsKey("a", _ => { calls++; return "factory message"; });
+        Assert.Equal(0, calls);
+
+        var ex = Assert.Throws<AssertException>(() => { ro.Is().ContainsKey("b", _ => "factory message"); });
+        Assert.Contains("factory message", ex.Message);
+    }
+
+    [Fact]
+    public void NotContainsKey_message_factory_is_lazy() {
+        var calls = 0;
+        new Dictionary<string, int>().Is().NotNull().NotContainsKey("a", _ => { calls++; return "factory message"; });
+        Assert.Equal(0, calls);
+
+        var ex = Assert.Throws<AssertException>(() => { new Dictionary<string, int> { ["a"] = 1 }.Is().NotNull().NotContainsKey("a", _ => "factory message"); });
+        Assert.Contains("factory message", ex.Message);
+    }
+
+    [Fact]
+    public void NotContainsKey_message_factory_is_lazy_interface() {
+        IDictionary<string, int> dict = new Dictionary<string, int> { ["a"] = 1 };
+        var calls = 0;
+        dict.Is().NotContainsKey("b", _ => { calls++; return "factory message"; });
+        Assert.Equal(0, calls);
+
+        var ex = Assert.Throws<AssertException>(() => { dict.Is().NotContainsKey("a", _ => "factory message"); });
+        Assert.Contains("factory message", ex.Message);
+    }
+
+    [Fact]
+    public void NotContainsKey_message_factory_is_lazy_readonly() {
+        IReadOnlyDictionary<string, int> ro = new Dictionary<string, int> { ["a"] = 1 };
+        var calls = 0;
+        ro.Is().NotContainsKey("b", _ => { calls++; return "factory message"; });
+        Assert.Equal(0, calls);
+
+        var ex = Assert.Throws<AssertException>(() => { ro.Is().NotContainsKey("a", _ => "factory message"); });
+        Assert.Contains("factory message", ex.Message);
+    }
 }

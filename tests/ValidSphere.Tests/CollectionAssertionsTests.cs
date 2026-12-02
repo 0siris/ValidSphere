@@ -217,4 +217,189 @@ public sealed class CollectionAssertionsTests {
         Assert.Throws<AssertException>(() => { new SortedSet<string> { "a" }.Is().CountInRange(2, 3); });
     }
 
+    [Fact]
+    public void MinCount_message_factory_is_lazy() {
+        var calls = 0;
+        new List<int> { 1, 2 }.Is().NotNull().MinCount(1, _ => { calls++; return "factory message"; });
+        Assert.Equal(0, calls);
+
+        var ex = Assert.Throws<AssertException>(() => { new List<int> { 1 }.Is().NotNull().MinCount(2, _ => "factory message"); });
+        Assert.Contains("factory message", ex.Message);
+    }
+
+    [Fact]
+    public void MaxCount_message_factory_is_lazy() {
+        var calls = 0;
+        new List<int> { 1 }.Is().NotNull().MaxCount(2, _ => { calls++; return "factory message"; });
+        Assert.Equal(0, calls);
+
+        var ex = Assert.Throws<AssertException>(() => { new List<int> { 1, 2, 3 }.Is().NotNull().MaxCount(2, _ => "factory message"); });
+        Assert.Contains("factory message", ex.Message);
+    }
+
+    [Fact]
+    public void CountInRange_message_factory_is_lazy() {
+        var calls = 0;
+        new List<int> { 1, 2 }.Is().NotNull().CountInRange(1, 3, _ => { calls++; return "factory message"; });
+        Assert.Equal(0, calls);
+
+        var ex = Assert.Throws<AssertException>(() => { new List<int> { 1 }.Is().NotNull().CountInRange(2, 3, _ => "factory message"); });
+        Assert.Contains("factory message", ex.Message);
+    }
+
+    [Fact]
+    public void NotEmpty_message_factory_is_lazy_readonly() {
+        IReadOnlyCollection<int> filled = new List<int> { 1 };
+        IReadOnlyCollection<int> empty = new List<int>();
+        var calls = 0;
+        filled.Is().NotEmpty(_ => { calls++; return "factory message"; });
+        Assert.Equal(0, calls);
+
+        var ex = Assert.Throws<AssertException>(() => { empty.Is().NotEmpty(_ => "factory message"); });
+        Assert.Contains("factory message", ex.Message);
+    }
+
+    [Fact]
+    public void Count_message_factory_is_lazy_readonly() {
+        IReadOnlyCollection<int> col = new List<int> { 1, 2 };
+        var calls = 0;
+        col.Is().Count(2, _ => { calls++; return "factory message"; });
+        Assert.Equal(0, calls);
+
+        var ex = Assert.Throws<AssertException>(() => { col.Is().Count(3, _ => "factory message"); });
+        Assert.Contains("factory message", ex.Message);
+    }
+
+    [Fact]
+    public void MinCount_message_factory_is_lazy_readonly() {
+        IReadOnlyCollection<int> col = new List<int> { 1, 2 };
+        var calls = 0;
+        col.Is().MinCount(1, _ => { calls++; return "factory message"; });
+        Assert.Equal(0, calls);
+
+        var ex = Assert.Throws<AssertException>(() => { col.Is().MinCount(3, _ => "factory message"); });
+        Assert.Contains("factory message", ex.Message);
+    }
+
+    [Fact]
+    public void MaxCount_message_factory_is_lazy_readonly() {
+        IReadOnlyCollection<int> col = new List<int> { 1, 2 };
+        var calls = 0;
+        col.Is().MaxCount(2, _ => { calls++; return "factory message"; });
+        Assert.Equal(0, calls);
+
+        var ex = Assert.Throws<AssertException>(() => { col.Is().MaxCount(1, _ => "factory message"); });
+        Assert.Contains("factory message", ex.Message);
+    }
+
+    [Fact]
+    public void CountInRange_message_factory_is_lazy_readonly() {
+        IReadOnlyCollection<int> col = new List<int> { 1, 2 };
+        var calls = 0;
+        col.Is().CountInRange(1, 3, _ => { calls++; return "factory message"; });
+        Assert.Equal(0, calls);
+
+        var ex = Assert.Throws<AssertException>(() => { col.Is().CountInRange(3, 4, _ => "factory message"); });
+        Assert.Contains("factory message", ex.Message);
+    }
+
+    [Fact]
+    public void MinLength_message_factory_is_lazy() {
+        var calls = 0;
+        new int[3].Is().NotNull().MinLength(1, _ => { calls++; return "factory message"; });
+        Assert.Equal(0, calls);
+
+        var ex = Assert.Throws<AssertException>(() => { new int[3].Is().NotNull().MinLength(5, _ => "factory message"); });
+        Assert.Contains("factory message", ex.Message);
+    }
+
+    [Fact]
+    public void MaxLength_message_factory_is_lazy() {
+        var calls = 0;
+        new int[3].Is().NotNull().MaxLength(5, _ => { calls++; return "factory message"; });
+        Assert.Equal(0, calls);
+
+        var ex = Assert.Throws<AssertException>(() => { new int[3].Is().NotNull().MaxLength(2, _ => "factory message"); });
+        Assert.Contains("factory message", ex.Message);
+    }
+
+    [Fact]
+    public void LengthInRange_message_factory_is_lazy() {
+        var calls = 0;
+        new int[3].Is().NotNull().LengthInRange(1, 5, _ => { calls++; return "factory message"; });
+        Assert.Equal(0, calls);
+
+        var ex = Assert.Throws<AssertException>(() => { new int[3].Is().NotNull().LengthInRange(5, 9, _ => "factory message"); });
+        Assert.Contains("factory message", ex.Message);
+    }
+
+    [Fact]
+    public void Contains_message_factory_is_lazy() {
+        var calls = 0;
+        new List<int> { 1, 2 }.Is().NotNull().Contains(2, _ => { calls++; return "factory message"; });
+        Assert.Equal(0, calls);
+
+        var ex = Assert.Throws<AssertException>(() => { new List<int> { 1 }.Is().NotNull().Contains(2, _ => "factory message"); });
+        Assert.Contains("factory message", ex.Message);
+    }
+
+    [Fact]
+    public void MinCount_message_factory_is_lazy_hashset() {
+        var calls = 0;
+        new HashSet<int> { 1, 2 }.Is().MinCount(1, _ => { calls++; return "factory message"; });
+        Assert.Equal(0, calls);
+
+        var ex = Assert.Throws<AssertException>(() => { new HashSet<int>().Is().MinCount(1, _ => "factory message"); });
+        Assert.Contains("factory message", ex.Message);
+    }
+
+    [Fact]
+    public void MaxCount_message_factory_is_lazy_hashset() {
+        var calls = 0;
+        new HashSet<int> { 1 }.Is().MaxCount(2, _ => { calls++; return "factory message"; });
+        Assert.Equal(0, calls);
+
+        var ex = Assert.Throws<AssertException>(() => { new HashSet<int> { 1, 2, 3 }.Is().MaxCount(1, _ => "factory message"); });
+        Assert.Contains("factory message", ex.Message);
+    }
+
+    [Fact]
+    public void CountInRange_message_factory_is_lazy_hashset() {
+        var calls = 0;
+        new HashSet<int> { 1, 2 }.Is().CountInRange(1, 3, _ => { calls++; return "factory message"; });
+        Assert.Equal(0, calls);
+
+        var ex = Assert.Throws<AssertException>(() => { new HashSet<int> { 1 }.Is().CountInRange(2, 3, _ => "factory message"); });
+        Assert.Contains("factory message", ex.Message);
+    }
+
+    [Fact]
+    public void MinCount_message_factory_is_lazy_sortedset() {
+        var calls = 0;
+        new SortedSet<string> { "a", "b" }.Is().MinCount(1, _ => { calls++; return "factory message"; });
+        Assert.Equal(0, calls);
+
+        var ex = Assert.Throws<AssertException>(() => { new SortedSet<string>().Is().MinCount(1, _ => "factory message"); });
+        Assert.Contains("factory message", ex.Message);
+    }
+
+    [Fact]
+    public void MaxCount_message_factory_is_lazy_sortedset() {
+        var calls = 0;
+        new SortedSet<string> { "a" }.Is().MaxCount(2, _ => { calls++; return "factory message"; });
+        Assert.Equal(0, calls);
+
+        var ex = Assert.Throws<AssertException>(() => { new SortedSet<string> { "a", "b", "c" }.Is().MaxCount(1, _ => "factory message"); });
+        Assert.Contains("factory message", ex.Message);
+    }
+
+    [Fact]
+    public void CountInRange_message_factory_is_lazy_sortedset() {
+        var calls = 0;
+        new SortedSet<string> { "a", "b" }.Is().CountInRange(1, 3, _ => { calls++; return "factory message"; });
+        Assert.Equal(0, calls);
+
+        var ex = Assert.Throws<AssertException>(() => { new SortedSet<string> { "a" }.Is().CountInRange(2, 3, _ => "factory message"); });
+        Assert.Contains("factory message", ex.Message);
+    }
 }

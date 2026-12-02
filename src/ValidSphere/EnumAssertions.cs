@@ -163,6 +163,39 @@ public static class EnumAssertions {
     }
 
     /// <summary>
+    ///     Parses the asserted string into the enum and returns a chainable enum assertion, building the failure message lazily.
+    /// </summary>
+    /// <remarks>
+    ///     <paramref name="messageFactory" /> is required, receives the call-site context, and is invoked only in the failure branch.
+    /// </remarks>
+    [DebuggerStepThrough]
+    [StackTraceHidden]
+    [MethodImpl(MethodImplOptions.AggressiveInlining)]
+    public static Assertion<TEnum, IsPolicy> Enum<TEnum>(
+        this Assertion<string?, IsPolicy> assertion,
+        Func<AssertionContext, string> messageFactory,
+        bool ignoreCase = false
+    )
+        where TEnum : struct, Enum {
+        var value = assertion.Value;
+
+        if (value is null)
+            assertion.FailNull("String must not be null.");
+
+#if NETSTANDARD2_1
+        if (!System.Enum.TryParse(typeof(TEnum), value, ignoreCase, out var parsedRaw) || parsedRaw is null)
+            assertion.Fail(messageFactory(assertion.Context));
+
+        var parsed = (TEnum)parsedRaw;
+#else
+        if (!System.Enum.TryParse<TEnum>(value, ignoreCase, out var parsed))
+            assertion.Fail(messageFactory(assertion.Context));
+#endif
+
+        return assertion.Refine(parsed);
+    }
+
+    /// <summary>
     ///     Parses the asserted string into the enum and returns a chainable enum guard.
     /// </summary>
     /// <typeparam name="TEnum">The enum type.</typeparam>
@@ -200,6 +233,39 @@ public static class EnumAssertions {
 #else
         if (!System.Enum.TryParse<TEnum>(value, ignoreCase, out var parsed))
             assertion.Fail(message ?? $"String must be a valid '{typeof(TEnum).Name}' enum value.");
+#endif
+
+        return assertion.Refine(parsed);
+    }
+
+    /// <summary>
+    ///     Parses the asserted string into the enum and returns a chainable enum guard, building the failure message lazily.
+    /// </summary>
+    /// <remarks>
+    ///     <paramref name="messageFactory" /> is required, receives the call-site context, and is invoked only in the failure branch.
+    /// </remarks>
+    [DebuggerStepThrough]
+    [StackTraceHidden]
+    [MethodImpl(MethodImplOptions.AggressiveInlining)]
+    public static Assertion<TEnum, GuardPolicy> GuardEnum<TEnum>(
+        this Assertion<string, GuardPolicy> assertion,
+        Func<AssertionContext, string> messageFactory,
+        bool ignoreCase = false
+    )
+        where TEnum : struct, Enum {
+        var value = assertion.Value;
+
+        if (value is null)
+            assertion.FailNull("String must not be null.");
+
+#if NETSTANDARD2_1
+        if (!System.Enum.TryParse(typeof(TEnum), value, ignoreCase, out var parsedRaw) || parsedRaw is null)
+            assertion.Fail(messageFactory(assertion.Context));
+
+        var parsed = (TEnum)parsedRaw;
+#else
+        if (!System.Enum.TryParse<TEnum>(value, ignoreCase, out var parsed))
+            assertion.Fail(messageFactory(assertion.Context));
 #endif
 
         return assertion.Refine(parsed);
@@ -249,6 +315,39 @@ public static class EnumAssertions {
     }
 
     /// <summary>
+    ///     Parses the asserted string into the enum, failing on invalid input, building the failure message lazily.
+    /// </summary>
+    /// <remarks>
+    ///     <paramref name="messageFactory" /> is required, receives the call-site context, and is invoked only in the failure branch.
+    /// </remarks>
+    [DebuggerStepThrough]
+    [StackTraceHidden]
+    [MethodImpl(MethodImplOptions.AggressiveInlining)]
+    public static TEnum AsEnum<TEnum>(
+        this Assertion<string?, IsPolicy> assertion,
+        Func<AssertionContext, string> messageFactory,
+        bool ignoreCase = false
+    )
+        where TEnum : struct, Enum {
+        var value = assertion.Value;
+
+        if (value is null)
+            assertion.FailNull("String must not be null.");
+
+#if NETSTANDARD2_1
+        if (!System.Enum.TryParse(typeof(TEnum), value, ignoreCase, out var parsedRaw) || parsedRaw is null)
+            assertion.Fail(messageFactory(assertion.Context));
+
+        return (TEnum)parsedRaw;
+#else
+        if (!System.Enum.TryParse<TEnum>(value, ignoreCase, out var parsed))
+            assertion.Fail(messageFactory(assertion.Context));
+
+        return parsed;
+#endif
+    }
+
+    /// <summary>
     ///     Parses the asserted string into the enum, failing on invalid input.
     /// </summary>
     /// <typeparam name="TEnum">The enum type.</typeparam>
@@ -292,6 +391,39 @@ public static class EnumAssertions {
     }
 
     /// <summary>
+    ///     Parses the asserted string into the enum, failing on invalid input, building the failure message lazily.
+    /// </summary>
+    /// <remarks>
+    ///     <paramref name="messageFactory" /> is required, receives the call-site context, and is invoked only in the failure branch.
+    /// </remarks>
+    [DebuggerStepThrough]
+    [StackTraceHidden]
+    [MethodImpl(MethodImplOptions.AggressiveInlining)]
+    public static TEnum AsGuardEnum<TEnum>(
+        this Assertion<string, GuardPolicy> assertion,
+        Func<AssertionContext, string> messageFactory,
+        bool ignoreCase = false
+    )
+        where TEnum : struct, Enum {
+        var value = assertion.Value;
+
+        if (value is null)
+            assertion.FailNull("String must not be null.");
+
+#if NETSTANDARD2_1
+        if (!System.Enum.TryParse(typeof(TEnum), value, ignoreCase, out var parsedRaw) || parsedRaw is null)
+            assertion.Fail(messageFactory(assertion.Context));
+
+        return (TEnum)parsedRaw;
+#else
+        if (!System.Enum.TryParse<TEnum>(value, ignoreCase, out var parsed))
+            assertion.Fail(messageFactory(assertion.Context));
+
+        return parsed;
+#endif
+    }
+
+    /// <summary>
     ///     Converts the asserted integer into the enum, requiring a defined value, and returns a chainable enum assertion.
     /// </summary>
     /// <typeparam name="TEnum">The enum type.</typeparam>
@@ -316,6 +448,30 @@ public static class EnumAssertions {
 
         if (!System.Enum.IsDefined(typeof(TEnum), value))
             assertion.Fail(message ?? $"Value must be a defined '{typeof(TEnum).Name}' enum value.");
+
+        var parsed = (TEnum)System.Enum.ToObject(typeof(TEnum), value);
+
+        return assertion.Refine(parsed);
+    }
+
+    /// <summary>
+    ///     Converts the asserted integer into the enum, requiring a defined value, and returns a chainable enum assertion, building the failure message lazily.
+    /// </summary>
+    /// <remarks>
+    ///     <paramref name="messageFactory" /> is required, receives the call-site context, and is invoked only in the failure branch.
+    /// </remarks>
+    [DebuggerStepThrough]
+    [StackTraceHidden]
+    [MethodImpl(MethodImplOptions.AggressiveInlining)]
+    public static Assertion<TEnum, IsPolicy> Enum<TEnum>(
+        this Assertion<int, IsPolicy> assertion,
+        Func<AssertionContext, string> messageFactory
+    )
+        where TEnum : struct, Enum {
+        var value = assertion.Value;
+
+        if (!System.Enum.IsDefined(typeof(TEnum), value))
+            assertion.Fail(messageFactory(assertion.Context));
 
         var parsed = (TEnum)System.Enum.ToObject(typeof(TEnum), value);
 
@@ -354,6 +510,30 @@ public static class EnumAssertions {
     }
 
     /// <summary>
+    ///     Converts the asserted integer into the enum, requiring a defined value, and returns a chainable enum guard, building the failure message lazily.
+    /// </summary>
+    /// <remarks>
+    ///     <paramref name="messageFactory" /> is required, receives the call-site context, and is invoked only in the failure branch.
+    /// </remarks>
+    [DebuggerStepThrough]
+    [StackTraceHidden]
+    [MethodImpl(MethodImplOptions.AggressiveInlining)]
+    public static Assertion<TEnum, GuardPolicy> GuardEnum<TEnum>(
+        this Assertion<int, GuardPolicy> assertion,
+        Func<AssertionContext, string> messageFactory
+    )
+        where TEnum : struct, Enum {
+        var value = assertion.Value;
+
+        if (!System.Enum.IsDefined(typeof(TEnum), value))
+            assertion.Fail(messageFactory(assertion.Context));
+
+        var parsed = (TEnum)System.Enum.ToObject(typeof(TEnum), value);
+
+        return assertion.Refine(parsed);
+    }
+
+    /// <summary>
     ///     Converts the asserted integer into the enum, requiring a defined value.
     /// </summary>
     /// <typeparam name="TEnum">The enum type.</typeparam>
@@ -383,6 +563,28 @@ public static class EnumAssertions {
     }
 
     /// <summary>
+    ///     Converts the asserted integer into the enum, requiring a defined value, building the failure message lazily.
+    /// </summary>
+    /// <remarks>
+    ///     <paramref name="messageFactory" /> is required, receives the call-site context, and is invoked only in the failure branch.
+    /// </remarks>
+    [DebuggerStepThrough]
+    [StackTraceHidden]
+    [MethodImpl(MethodImplOptions.AggressiveInlining)]
+    public static TEnum AsEnum<TEnum>(
+        this Assertion<int, IsPolicy> assertion,
+        Func<AssertionContext, string> messageFactory
+    )
+        where TEnum : struct, Enum {
+        var value = assertion.Value;
+
+        if (!System.Enum.IsDefined(typeof(TEnum), value))
+            assertion.Fail(messageFactory(assertion.Context));
+
+        return (TEnum)System.Enum.ToObject(typeof(TEnum), value);
+    }
+
+    /// <summary>
     ///     Converts the asserted integer into the enum, requiring a defined value.
     /// </summary>
     /// <typeparam name="TEnum">The enum type.</typeparam>
@@ -407,6 +609,28 @@ public static class EnumAssertions {
 
         if (!System.Enum.IsDefined(typeof(TEnum), value))
             assertion.Fail(message ?? $"Value must be a defined '{typeof(TEnum).Name}' enum value.");
+
+        return (TEnum)System.Enum.ToObject(typeof(TEnum), value);
+    }
+
+    /// <summary>
+    ///     Converts the asserted integer into the enum, requiring a defined value, building the failure message lazily.
+    /// </summary>
+    /// <remarks>
+    ///     <paramref name="messageFactory" /> is required, receives the call-site context, and is invoked only in the failure branch.
+    /// </remarks>
+    [DebuggerStepThrough]
+    [StackTraceHidden]
+    [MethodImpl(MethodImplOptions.AggressiveInlining)]
+    public static TEnum AsGuardEnum<TEnum>(
+        this Assertion<int, GuardPolicy> assertion,
+        Func<AssertionContext, string> messageFactory
+    )
+        where TEnum : struct, Enum {
+        var value = assertion.Value;
+
+        if (!System.Enum.IsDefined(typeof(TEnum), value))
+            assertion.Fail(messageFactory(assertion.Context));
 
         return (TEnum)System.Enum.ToObject(typeof(TEnum), value);
     }

@@ -35,6 +35,26 @@ public static class DateTimeOffsetAssertions {
     }
 
     /// <summary>
+    ///     Asserts that the offset is UTC (zero offset), building the failure message lazily.
+    /// </summary>
+    /// <remarks>
+    ///     <paramref name="messageFactory" /> is required, receives the call-site context, and is invoked only in the failure branch.
+    /// </remarks>
+    [DebuggerStepThrough]
+    [StackTraceHidden]
+    [MethodImpl(MethodImplOptions.AggressiveInlining)]
+    public static Assertion<DateTimeOffset, TPolicy> Utc<TPolicy>(
+        this Assertion<DateTimeOffset, TPolicy> assertion,
+        Func<AssertionContext, string> messageFactory
+    )
+        where TPolicy : struct, IAssertionPolicy {
+        if (assertion.Value.Offset != TimeSpan.Zero)
+            assertion.Fail(messageFactory(assertion.Context));
+
+        return assertion;
+    }
+
+    /// <summary>
     ///     Asserts that the offset equals the given UTC offset.
     /// </summary>
     /// <typeparam name="TPolicy">The assertion failure policy.</typeparam>
@@ -55,6 +75,27 @@ public static class DateTimeOffsetAssertions {
         where TPolicy : struct, IAssertionPolicy {
         if (assertion.Value.Offset != offset)
             assertion.Fail(message ?? $"DateTimeOffset must have offset '{offset}'.");
+
+        return assertion;
+    }
+
+    /// <summary>
+    ///     Asserts that the offset equals the given UTC offset, building the failure message lazily.
+    /// </summary>
+    /// <remarks>
+    ///     <paramref name="messageFactory" /> is required, receives the call-site context, and is invoked only in the failure branch.
+    /// </remarks>
+    [DebuggerStepThrough]
+    [StackTraceHidden]
+    [MethodImpl(MethodImplOptions.AggressiveInlining)]
+    public static Assertion<DateTimeOffset, TPolicy> HaveOffset<TPolicy>(
+        this Assertion<DateTimeOffset, TPolicy> assertion,
+        TimeSpan offset,
+        Func<AssertionContext, string> messageFactory
+    )
+        where TPolicy : struct, IAssertionPolicy {
+        if (assertion.Value.Offset != offset)
+            assertion.Fail(messageFactory(assertion.Context));
 
         return assertion;
     }
